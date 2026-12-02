@@ -8,7 +8,7 @@
     "scheme": "budismo",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "app.conceitos.budismo",
       "supportsTablet": false,
       "infoPlist": {
@@ -36,11 +36,11 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F4EFE6",
+          "backgroundColor": "#F4EDE3",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76,
+          "imageWidth": 120,
           "dark": {
-            "backgroundColor": "#1B1A17"
+            "backgroundColor": "#1E1915"
           }
         }
       ],
