@@ -55,7 +55,7 @@ export default function PathScreen() {
 
   return (
     <Screen edges={['top']}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 24 }} testID="path-screen">
+      <ScrollView contentContainerStyle={{ paddingBottom: 120 }} testID="path-screen">
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 8 }}>
           <Txt variant="title" style={{ fontSize: 26 }}>
             {greeting(new Date())}
