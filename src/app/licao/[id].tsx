@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useReducer } from 'react';
+import { useState } from 'react';
 
 import type { Answer } from '@/modules/lesson-engine/api';
 import { Screen } from '@/modules/ui/api';
@@ -11,18 +11,20 @@ import { useServices } from '@/services/provider';
 export default function LessonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { lessons } = useServices();
-  const run = useMemo(() => lessons.start(id), [lessons, id]);
-  const [, rerender] = useReducer((n: number) => n + 1, 0);
-  const step = run.step();
+  const [run] = useState(() => lessons.start(id));
+  // The run is a mutable engine object: keep its current step in React state so
+  // every transition re-renders (the React Compiler would otherwise cache run.step()).
+  const [step, setStep] = useState(() => run.step());
+  const sync = () => setStep(run.step());
   const close = () => router.back();
 
   const answer = (a: Answer) => {
     run.answer(a);
-    rerender();
+    sync();
   };
   const next = () => {
     run.next();
-    rerender();
+    sync();
   };
 
   if (step.kind === 'done') {
@@ -41,7 +43,7 @@ export default function LessonScreen() {
           practice={step.practice}
           onFinish={async (elapsed) => {
             await run.finishPractice(elapsed);
-            rerender();
+            sync();
           }}
         />
       </Screen>
