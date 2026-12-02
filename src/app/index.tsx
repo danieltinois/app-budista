@@ -1,10 +1,15 @@
-import { Text, View } from 'react-native';
+import { Redirect } from 'expo-router';
+import { useEffect, useState } from 'react';
 
-// Placeholder until the screens are designed in Paper and approved.
+import { useServices } from '@/services/provider';
+
+/** First launch goes to onboarding; afterwards straight to the path. */
 export default function Index() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Conceitos de budismo</Text>
-    </View>
-  );
+  const { progress } = useServices();
+  const [onboardingDone, setOnboardingDone] = useState<boolean | null>(null);
+  useEffect(() => {
+    progress.getSettings().then((s) => setOnboardingDone(s.onboardingDone));
+  }, [progress]);
+  if (onboardingDone === null) return null;
+  return <Redirect href={onboardingDone ? '/(tabs)' : '/onboarding'} />;
 }
