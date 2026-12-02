@@ -1,0 +1,74 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useMemo, useReducer } from 'react';
+
+import type { Answer } from '@/modules/lesson-engine/api';
+import { Screen } from '@/modules/ui/api';
+import { DoneStep, PracticeStep } from '@/screens/lesson/ending';
+import { ChoiceStep, MatchStep, OrderStep, ReadingStep, ReflectionStep } from '@/screens/lesson/exercises';
+import { LessonHeader } from '@/screens/lesson/parts';
+import { useServices } from '@/services/provider';
+
+export default function LessonScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { lessons } = useServices();
+  const run = useMemo(() => lessons.start(id), [lessons, id]);
+  const [, rerender] = useReducer((n: number) => n + 1, 0);
+  const step = run.step();
+  const close = () => router.back();
+
+  const answer = (a: Answer) => {
+    run.answer(a);
+    rerender();
+  };
+  const next = () => {
+    run.next();
+    rerender();
+  };
+
+  if (step.kind === 'done') {
+    return (
+      <Screen>
+        <DoneStep nextLessonId={step.nextLessonId} onBack={close} />
+      </Screen>
+    );
+  }
+
+  if (step.kind === 'practice') {
+    return (
+      <Screen>
+        <LessonHeader progress={1} label="Prática" onClose={close} />
+        <PracticeStep
+          practice={step.practice}
+          onFinish={async (elapsed) => {
+            await run.finishPractice(elapsed);
+            rerender();
+          }}
+        />
+      </Screen>
+    );
+  }
+
+  const { exercise, index, total, feedback } = step;
+  const common = { feedback, onAnswer: answer, onNext: next };
+  return (
+    <Screen>
+      <LessonHeader progress={(index + (feedback ? 1 : 0)) / (total + 1)} label={`${index + 1} de ${total}`} onClose={close} />
+      {exercise.type === 'reading' && (
+        <ReadingStep key={exercise.id} exercise={exercise} onNext={next} translationNote={run.lesson.review === 'pending' ? run.lesson.translationNote : undefined} />
+      )}
+      {exercise.type === 'multiple-choice' && <ChoiceStep key={exercise.id} exercise={exercise} {...common} />}
+      {exercise.type === 'match' && <MatchStep key={exercise.id} exercise={exercise} {...common} />}
+      {exercise.type === 'order' && <OrderStep key={exercise.id} exercise={exercise} {...common} />}
+      {exercise.type === 'reflection' && (
+        <ReflectionStep
+          key={exercise.id}
+          exercise={exercise}
+          onSave={async (text) => {
+            await run.saveReflection(text);
+            next();
+          }}
+        />
+      )}
+    </Screen>
+  );
+}
