@@ -1,0 +1,99 @@
+{
+  "id": "u1-l2-samudaya",
+  "unitId": "unit-1",
+  "order": 2,
+  "title": "A origem",
+  "keyword": "samudaya",
+  "summary": "A segunda nobre verdade: o anseio (taṇhā) como origem do sofrimento.",
+  "estimatedMinutes": 5,
+  "review": "pending",
+  "translationNote": "Trechos canônicos traduzidos para o português por IA a partir da tradução inglesa de Bhikkhu Sujato (CC0). Revisão humana pendente.",
+  "exercises": [
+    {
+      "id": "u1-l2-e1",
+      "type": "reading",
+      "title": "A segunda nobre verdade",
+      "body": "A segunda verdade aponta de onde o sofrimento vem. A palavra central é taṇhā, que literalmente significa \"sede\".",
+      "quote": {
+        "text": "Esta é a nobre verdade da origem do sofrimento. É o anseio que leva a vidas futuras, misturado com deleite e cobiça, buscando prazer aqui e ali. Isto é: anseio por prazeres sensuais, anseio por continuar existindo e anseio por não existir.",
+        "source": {
+          "ref": "SN 56.11",
+          "segments": "sn56.11:4.3–4.5",
+          "translator": "Bhikkhu Sujato",
+          "license": "CC0-1.0",
+          "url": "https://suttacentral.net/sn56.11/en/sujato"
+        }
+      }
+    },
+    {
+      "id": "u1-l2-e2",
+      "type": "multiple-choice",
+      "prompt": "Segundo a segunda nobre verdade, qual é a origem do sofrimento?",
+      "options": [
+        "O anseio (taṇhā)",
+        "O destino",
+        "As outras pessoas",
+        "A falta de sorte"
+      ],
+      "answerIndex": 0,
+      "explanation": "O trecho aponta o anseio, a sede que busca prazer aqui e ali, como origem do sofrimento."
+    },
+    {
+      "id": "u1-l2-e3",
+      "type": "reading",
+      "title": "Anseio não é o mesmo que querer",
+      "body": "Querer um copo d'água quando se tem sede é natural. Taṇhā é o puxão insistente, a sensação de que só ficaremos bem quando conseguirmos algo ou nos livrarmos de algo. Perceber esse puxão já é parte da prática."
+    },
+    {
+      "id": "u1-l2-e4",
+      "type": "match",
+      "prompt": "Associe cada tipo de anseio ao seu significado.",
+      "pairs": [
+        { "term": "taṇhā", "meaning": "sede, anseio" },
+        { "term": "kāmataṇhā", "meaning": "anseio por prazeres sensuais" },
+        { "term": "bhavataṇhā", "meaning": "anseio por continuar existindo" },
+        { "term": "vibhavataṇhā", "meaning": "anseio por não existir" }
+      ],
+      "explanation": "São os três tipos de anseio citados em SN 56.11:4.5."
+    },
+    {
+      "id": "u1-l2-e5",
+      "type": "multiple-choice",
+      "prompt": "O que o Buda diz que se deve fazer com a origem do sofrimento?",
+      "quote": {
+        "text": "Esta nobre verdade da origem do sofrimento deve ser abandonada.",
+        "source": {
+          "ref": "SN 56.11",
+          "segments": "sn56.11:6.2",
+          "translator": "Bhikkhu Sujato",
+          "license": "CC0-1.0",
+          "url": "https://suttacentral.net/sn56.11/en/sujato"
+        }
+      },
+      "options": [
+        "Abandoná-la",
+        "Cultivá-la",
+        "Ignorá-la"
+      ],
+      "answerIndex": 0,
+      "explanation": "O anseio é algo a ser abandonado, aos poucos e com gentileza, não alimentado."
+    },
+    {
+      "id": "u1-l2-e6",
+      "type": "reflection",
+      "prompt": "Lembre de um momento em que você quis muito que algo fosse diferente. Como esse querer se sentia no corpo?",
+      "hint": "Fica salvo só no seu diário, neste aparelho. Você pode pular."
+    }
+  ],
+  "practice": {
+    "kind": "reflection",
+    "title": "Observar um desejo",
+    "steps": [
+      "Feche os olhos ou baixe o olhar.",
+      "Traga à mente algo que você deseja agora.",
+      "Observe onde esse desejo aparece no corpo: peito, barriga, mandíbula.",
+      "Respire junto com essa sensação, sem alimentá-la nem afastá-la."
+    ],
+    "durationSeconds": 90
+  }
+}

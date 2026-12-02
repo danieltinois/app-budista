@@ -1,0 +1,112 @@
+{
+  "id": "u1-l4-magga",
+  "unitId": "unit-1",
+  "order": 4,
+  "title": "O caminho",
+  "keyword": "magga",
+  "summary": "A quarta nobre verdade: o Nobre Caminho Óctuplo, a prática que leva à cessação.",
+  "estimatedMinutes": 6,
+  "review": "pending",
+  "translationNote": "Trechos canônicos traduzidos para o português por IA a partir da tradução inglesa de Bhikkhu Sujato (CC0). Revisão humana pendente.",
+  "exercises": [
+    {
+      "id": "u1-l4-e1",
+      "type": "reading",
+      "title": "A quarta nobre verdade",
+      "body": "A quarta verdade é uma prática: um caminho com oito fatores. Eles costumam ser cultivados juntos, apoiando-se uns aos outros.",
+      "quote": {
+        "text": "Esta é a nobre verdade da prática que leva à cessação do sofrimento. É simplesmente este nobre caminho óctuplo, a saber: visão correta, propósito correto, fala correta, ação correta, meio de vida correto, esforço correto, atenção plena correta e imersão correta.",
+        "source": {
+          "ref": "SN 56.11",
+          "segments": "sn56.11:4.8–4.10",
+          "translator": "Bhikkhu Sujato",
+          "license": "CC0-1.0",
+          "url": "https://suttacentral.net/sn56.11/en/sujato"
+        }
+      }
+    },
+    {
+      "id": "u1-l4-e2",
+      "type": "reading",
+      "title": "O que é visão correta?",
+      "body": "Em outro discurso, o Buda explica cada um dos oito fatores. Sobre o primeiro, ele diz:",
+      "quote": {
+        "text": "E o que é a visão correta? Conhecer o sofrimento, a origem do sofrimento, a cessação do sofrimento e a prática que leva à cessação do sofrimento.",
+        "source": {
+          "ref": "SN 45.8",
+          "segments": "sn45.8:3.1–3.2",
+          "translator": "Bhikkhu Sujato",
+          "license": "CC0-1.0",
+          "url": "https://suttacentral.net/sn45.8/en/sujato"
+        }
+      }
+    },
+    {
+      "id": "u1-l4-e3",
+      "type": "order",
+      "prompt": "Coloque os fatores do Nobre Caminho Óctuplo na ordem em que aparecem no discurso.",
+      "items": [
+        "Visão correta",
+        "Propósito correto",
+        "Fala correta",
+        "Ação correta",
+        "Meio de vida correto",
+        "Esforço correto",
+        "Atenção plena correta",
+        "Imersão correta"
+      ],
+      "explanation": "Esta é a ordem de SN 56.11 e SN 45.8. A visão correta vem primeiro: ela é justamente conhecer as quatro nobres verdades."
+    },
+    {
+      "id": "u1-l4-e4",
+      "type": "match",
+      "prompt": "Associe cada fator em pāli ao seu significado.",
+      "pairs": [
+        { "term": "sammā-diṭṭhi", "meaning": "visão correta" },
+        { "term": "sammā-vācā", "meaning": "fala correta" },
+        { "term": "sammā-sati", "meaning": "atenção plena correta" },
+        { "term": "sammā-samādhi", "meaning": "imersão correta" }
+      ],
+      "explanation": "Sammā significa \"correto\", no sentido de completo, bem ajustado."
+    },
+    {
+      "id": "u1-l4-e5",
+      "type": "multiple-choice",
+      "prompt": "Segundo SN 45.8, a fala correta é abster-se de quê?",
+      "quote": {
+        "text": "E o que é a fala correta? Abster-se da fala falsa, maliciosa, áspera ou sem sentido.",
+        "source": {
+          "ref": "SN 45.8",
+          "segments": "sn45.8:5.1–5.2",
+          "translator": "Bhikkhu Sujato",
+          "license": "CC0-1.0",
+          "url": "https://suttacentral.net/sn45.8/en/sujato"
+        }
+      },
+      "options": [
+        "Da fala falsa, maliciosa, áspera ou sem sentido",
+        "De falar sobre sentimentos",
+        "De falar com desconhecidos"
+      ],
+      "answerIndex": 0,
+      "explanation": "A fala correta pede atenção ao que dizemos: verdade, gentileza e propósito."
+    },
+    {
+      "id": "u1-l4-e6",
+      "type": "reflection",
+      "prompt": "Qual dos oito fatores parece mais presente na sua vida hoje? E qual parece mais distante?",
+      "hint": "Fica salvo só no seu diário, neste aparelho. Você pode pular."
+    }
+  ],
+  "practice": {
+    "kind": "meditation",
+    "title": "Atenção à respiração",
+    "steps": [
+      "Sente-se com a coluna ereta e relaxada.",
+      "Leve a atenção à respiração, no nariz ou na barriga.",
+      "Quando a mente se distrair, perceba com gentileza e volte.",
+      "Voltar, sem se cobrar, já é praticar esforço e atenção."
+    ],
+    "durationSeconds": 120
+  }
+}
