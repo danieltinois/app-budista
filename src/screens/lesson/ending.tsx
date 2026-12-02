@@ -15,7 +15,8 @@ export function PracticeStep({ practice, onFinish }: { practice: Practice; onFin
   const { meditation, audio } = useServices();
   const { colors } = useTheme();
   const timer = useMemo(() => meditation.createTimer(practice.durationSeconds), [meditation, practice]);
-  const [now, setNow] = useState(() => Date.now());
+  // Snapshot in state (not derived from the mutable timer) so every tick re-renders.
+  const [snap, setSnap] = useState(() => timer.snapshot(Date.now()));
   const finished = useRef(false);
   const onFinishRef = useRef(onFinish);
   useEffect(() => {
@@ -25,9 +26,9 @@ export function PracticeStep({ practice, onFinish }: { practice: Practice; onFin
   useEffect(() => {
     timer.start(Date.now());
     const id = setInterval(() => {
-      const t = Date.now();
-      setNow(t);
-      if (timer.snapshot(t).status === 'finished' && !finished.current) {
+      const current = timer.snapshot(Date.now());
+      setSnap(current);
+      if (current.status === 'finished' && !finished.current) {
         finished.current = true;
         audio.playBell();
         onFinishRef.current(practice.durationSeconds);
@@ -36,7 +37,6 @@ export function PracticeStep({ practice, onFinish }: { practice: Practice; onFin
     return () => clearInterval(id);
   }, [timer, audio, practice]);
 
-  const snap = timer.snapshot(now);
   const perStep = practice.durationSeconds / practice.steps.length;
   const stepIndex = Math.min(practice.steps.length - 1, Math.floor(snap.elapsedSeconds / perStep));
 

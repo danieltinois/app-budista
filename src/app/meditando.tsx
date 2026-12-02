@@ -20,7 +20,8 @@ export default function MeditationRunning() {
   const timer = useMemo(() => meditation.createTimer(minutes * 60), [meditation, minutes]);
   const startedAt = useRef(new Date());
   const saved = useRef(false);
-  const [now, setNow] = useState(() => Date.now());
+  // Snapshot in state (not derived from the mutable timer) so every tick re-renders.
+  const [snap, setSnap] = useState(() => timer.snapshot(Date.now()));
   const [counted, setCounted] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -33,15 +34,15 @@ export default function MeditationRunning() {
       saved.current = true;
       audio.stopBackground();
       audio.playBell();
-      const snap = timer.snapshot(Date.now());
+      const final = timer.snapshot(Date.now());
       meditation
-        .saveSession({ startedAt: startedAt.current, plannedSeconds: minutes * 60, elapsedSeconds: snap.elapsedSeconds, sound })
+        .saveSession({ startedAt: startedAt.current, plannedSeconds: minutes * 60, elapsedSeconds: final.elapsedSeconds, sound })
         .then(setCounted);
     };
     const id = setInterval(() => {
-      const t = Date.now();
-      setNow(t);
-      if (timer.snapshot(t).status === 'finished') save();
+      const current = timer.snapshot(Date.now());
+      setSnap(current);
+      if (current.status === 'finished') save();
     }, 250);
     return () => {
       clearInterval(id);
@@ -49,12 +50,11 @@ export default function MeditationRunning() {
     };
   }, [timer, audio, meditation, minutes, sound]);
 
-  const snap = timer.snapshot(now);
   const finished = snap.status === 'finished';
 
   function end() {
     timer.stop(Date.now());
-    setNow(Date.now());
+    setSnap(timer.snapshot(Date.now()));
   }
 
   if (finished) {
@@ -108,7 +108,7 @@ export default function MeditationRunning() {
               timer.pause(Date.now());
               audio.stopBackground();
             }
-            setNow(Date.now());
+            setSnap(timer.snapshot(Date.now()));
           }}
         />
         <Button label="Encerrar" kind="ghost" style={{ flex: 1 }} onPress={end} testID="meditation-end" />
