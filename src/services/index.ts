@@ -1,5 +1,5 @@
 // Composition root: the only place that wires implementations together.
-import { rawLessons, rawUnits } from '../../content';
+import { rawChapters, rawHistoryParts, rawLessons, rawUnits } from '../../content';
 
 import type { Clock } from '@/lib/clock';
 import type { SqlDatabase } from '@/lib/db';
@@ -26,7 +26,7 @@ export const appSchema = ['PRAGMA journal_mode = WAL;', progressSchema, journalS
 
 export async function createServices(db: SqlDatabase, clock: Clock): Promise<Services> {
   await db.execAsync(appSchema);
-  const content = createContentService(rawUnits, rawLessons);
+  const content = createContentService(rawUnits, rawLessons, rawHistoryParts, rawChapters);
   const progress = createProgressService(db, clock);
   const journal = createJournalService(db, clock);
   return {

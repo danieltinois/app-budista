@@ -1,0 +1,24 @@
+{
+  "id": "01-india-antiga",
+  "partId": "parte-1",
+  "order": 1,
+  "title": "A Índia do século V a.C.",
+  "summary": "Vedas, śramaṇas e a busca por libertação no vale do Ganges.",
+  "review": "pending",
+  "sources": [
+    "Gethin, Rupert. The Foundations of Buddhism. Oxford University Press, 1998.",
+    "Harvey, Peter. An Introduction to Buddhism. 2ª ed. Cambridge University Press, 2013.",
+    "Bronkhorst, Johannes. Greater Magadha. Brill, 2007."
+  ],
+  "paragraphs": [
+    {
+      "text": "Há cerca de dois mil e quinhentos anos, no norte da Índia, o vale do rio Ganges vivia um tempo de mudanças. Cidades cresciam, o comércio ligava reinos e repúblicas, e novas perguntas sobre a vida e a morte circulavam entre mercadores, reis e camponeses."
+    },
+    {
+      "text": "A religião dominante era a dos Vedas, conduzida pelos brâmanes por meio de rituais e sacrifícios. Ao mesmo tempo surgiam os śramaṇas: buscadores que deixavam a vida em família para viver como andarilhos, praticando a meditação e a ascese em busca de libertação."
+    },
+    {
+      "text": "Entre esses movimentos circulavam ideias como o renascimento e o karma, a lei das ações e de suas consequências. Foi nesse cenário que nasceu Siddhartha Gotama. As datas exatas são discutidas pelos historiadores, e muitos situam sua vida entre os séculos VI e IV antes da nossa era."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "05-primeiro-sermao",
+  "partId": "parte-1",
+  "order": 5,
+  "title": "O primeiro sermão em Sarnath",
+  "summary": "As Quatro Nobres Verdades ditas pela primeira vez.",
+  "review": "pending",
+  "sources": [
+    "Gethin, Rupert. The Foundations of Buddhism. Oxford University Press, 1998.",
+    "Harvey, Peter. An Introduction to Buddhism. 2ª ed. Cambridge University Press, 2013.",
+    "SuttaCentral, traduções de Bhikkhu Sujato (CC0): https://suttacentral.net"
+  ],
+  "paragraphs": []
+}
