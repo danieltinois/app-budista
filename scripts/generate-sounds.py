@@ -150,7 +150,7 @@ SOUNDS = {
     "bell": (bell, 0.89),
     "rain": (rain, 0.89),
     "fire": (fire, 0.89),
-    "ui-tap": (tap, 0.10),
+    "ui-tap": (tap, 0.24),
     "ui-correct": (correct, 0.14),
     "ui-gentle": (gentle, 0.09),
     "ui-complete": (complete, 0.22),
