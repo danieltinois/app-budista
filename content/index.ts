@@ -1,5 +1,5 @@
 // Registry of the bundled content. Metro needs static requires, so every
-// new unit or lesson file is listed here once.
+// new unit, lesson or history chapter file is listed here once.
 
 import unit1 from './unit-1/unit.json';
 import u1l1 from './unit-1/u1-l1-dukkha.json';
@@ -7,9 +7,6 @@ import u1l2 from './unit-1/u1-l2-samudaya.json';
 import u1l3 from './unit-1/u1-l3-nirodha.json';
 import u1l4 from './unit-1/u1-l4-magga.json';
 import u1l5 from './unit-1/u1-l5-revisao.json';
-
-export const rawUnits: unknown[] = [unit1];
-export const rawLessons: unknown[] = [u1l1, u1l2, u1l3, u1l4, u1l5];
 
 // History of Buddhism (audiobook): parts and one file per chapter.
 import historyParts from './history/parts.json';
@@ -38,5 +35,7 @@ import ch22 from './history/22-ocidente.json';
 import ch23 from './history/23-brasil.json';
 import ch24 from './history/24-budismo-hoje.json';
 
+export const rawUnits: unknown[] = [unit1];
+export const rawLessons: unknown[] = [u1l1, u1l2, u1l3, u1l4, u1l5];
 export const rawHistoryParts: unknown[] = historyParts;
 export const rawChapters: unknown[] = [ch01, ch02, ch03, ch04, ch05, ch06, ch07, ch08, ch09, ch10, ch11, ch12, ch13, ch14, ch15, ch16, ch17, ch18, ch19, ch20, ch21, ch22, ch23, ch24];
