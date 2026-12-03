@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Quote } from '@/modules/content/api';
 import type { Feedback } from '@/modules/lesson-engine/api';
@@ -42,13 +43,16 @@ export function SectionLabel({ children }: { children: string }) {
   return <Txt variant="label">{children}</Txt>;
 }
 
+/** Bottom actions. The lesson screen leaves the bottom safe area to its footers. */
 export function Footer({ children }: { children: ReactNode }) {
-  return <View style={{ paddingHorizontal: 24, paddingTop: 12, paddingBottom: 16, gap: 6 }}>{children}</View>;
+  const insets = useSafeAreaInsets();
+  return <View style={{ paddingHorizontal: 24, paddingTop: 12, paddingBottom: insets.bottom + 16, gap: 6 }}>{children}</View>;
 }
 
 /** Gentle feedback: a wrong answer explains and moves on. */
 export function FeedbackSheet({ feedback, onContinue }: { feedback: Feedback; onContinue: () => void }) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <SheetIn>
       <View
@@ -59,7 +63,7 @@ export function FeedbackSheet({ feedback, onContinue }: { feedback: Feedback; on
           borderTopRightRadius: 28,
           paddingHorizontal: 24,
           paddingTop: 22,
-          paddingBottom: 16,
+          paddingBottom: insets.bottom + 16,
           gap: 12,
           shadowColor: colors.lockedDeep,
           shadowOffset: { width: 0, height: -4 },

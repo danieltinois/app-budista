@@ -31,7 +31,7 @@ export default function LessonScreen() {
 
   if (step.kind === 'done') {
     return (
-      <Screen>
+      <Screen edges={['top']}>
         <DoneStep nextLessonId={step.nextLessonId} onBack={close} />
       </Screen>
     );
@@ -39,7 +39,7 @@ export default function LessonScreen() {
 
   if (step.kind === 'practice') {
     return (
-      <Screen>
+      <Screen edges={['top']}>
         <LessonHeader progress={1} label="Prática" onClose={close} />
         <PracticeStep
           practice={step.practice}
@@ -55,7 +55,7 @@ export default function LessonScreen() {
   const { exercise, index, total, feedback } = step;
   const common = { feedback, onAnswer: answer, onNext: next };
   return (
-    <Screen>
+    <Screen edges={['top']}>
       <LessonHeader progress={(index + (feedback ? 1 : 0)) / (total + 1)} label={`${index + 1} de ${total}`} onClose={close} />
       {exercise.type === 'reading' && (
         <ReadingStep key={exercise.id} exercise={exercise} onNext={next} translationNote={run.lesson.review === 'pending' ? run.lesson.translationNote : undefined} />
