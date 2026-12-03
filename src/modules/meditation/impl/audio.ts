@@ -54,7 +54,7 @@ export function createMeditationAudio(): MeditationAudio {
       const ended = session;
       setTimeout(() => {
         if (session === ended) sessionMode(false);
-      }, 7000);
+      }, 15000);
     },
   };
 }
