@@ -1,0 +1,282 @@
+# Roteiro 2: completar as 5 lições da Unidade 1 (As Quatro Nobres Verdades).
+# Pré-condição: onboarding feito (01) e unidade ainda não iniciada.
+# Cobre: leitura com fonte, múltipla escolha (com erro), associar (com erro),
+# ordenar (com erro), reflexão salva (lições 1 e 3) e pulada (2, 4 e 5),
+# prática final encerrada com "Terminar" e desbloqueio da lição seguinte.
+appId: app.conceitos.budismo
+name: 02 unidade 1 - licoes
+---
+- launchApp
+- tapOn: "Trilha"
+
+# ---------- Lição 1: O sofrimento ----------
+- scrollUntilVisible:
+    element: "O sofrimento, lição atual"
+    direction: UP
+- tapOn: "Começar"
+- extendedWaitUntil:
+    visible: "1 de 6"
+    timeout: 10000
+- assertVisible: "Uma palavra difícil de traduzir"
+- tapOn: "Continuar"
+- assertVisible: "2 de 6"
+- assertVisible: "SN 56.11"
+- assertVisible: "Bhikkhu Sujato · CC0"
+- takeScreenshot: flow-02-l1-quote
+- tapOn: "Continuar"
+- assertVisible: "3 de 6"
+# múltipla escolha, resposta errada de propósito
+- tapOn: "Descansar depois do trabalho"
+- tapOn: "Verificar"
+- assertVisible: "Quase. Tudo bem errar por aqui."
+- assertVisible: "A resposta é: Não conseguir o que se deseja"
+- takeScreenshot: flow-02-l1-wrong-feedback
+- tapOn: "Continuar"
+- assertVisible: "4 de 6"
+- tapOn: "Compreendê-la por completo"
+- tapOn: "Verificar"
+- assertVisible: "Isso mesmo."
+- tapOn: "Continuar"
+- assertVisible: "5 de 6"
+# associar
+- tapOn: "ariya sacca"
+- tapOn: "nobre verdade"
+- tapOn: "khandha"
+- tapOn: "agregado"
+- tapOn: "dukkha"
+- tapOn: "sofrimento, insatisfação"
+- takeScreenshot: flow-02-l1-match
+- tapOn: "Verificar"
+- assertVisible: "Isso mesmo."
+- tapOn: "Continuar"
+- assertVisible: "6 de 6"
+# reflexão salva
+- tapOn: "Sua reflexão.*"
+- inputText: "Me incomoda a pressa no trabalho"
+- tapOn: "Salvar no diário"
+# prática final, encerrada antes do fim
+- extendedWaitUntil:
+    visible: "PRÁTICA"
+    timeout: 10000
+- takeScreenshot: flow-02-l1-practice
+- tapOn: "Terminar"
+- extendedWaitUntil:
+    visible: "Lição concluída"
+    timeout: 10000
+- assertVisible: "Próxima lição liberada: A origem"
+- takeScreenshot: flow-02-l1-complete
+- tapOn: "Voltar à trilha"
+- assertVisible: "Unidade 1 · 1 de 5 lições"
+- assertVisible: "O sofrimento, concluída"
+- scrollUntilVisible:
+    element: "A origem, lição atual"
+
+# ---------- Lição 2: A origem ----------
+- tapOn: "Começar"
+- extendedWaitUntil:
+    visible: "1 de 6"
+    timeout: 10000
+- assertVisible: "A segunda nobre verdade"
+- assertVisible: "SN 56.11"
+- tapOn: "Continuar"
+- tapOn: "O anseio \\(taṇhā\\)"
+- tapOn: "Verificar"
+- tapOn: "Continuar"
+- assertVisible: "Anseio não é o mesmo que querer"
+- tapOn: "Continuar"
+- assertVisible: "4 de 6"
+# associar com erro de propósito (bhava/vibhava trocados)
+- tapOn: "vibhavataṇhā"
+- tapOn: "anseio por continuar existindo"
+- tapOn: "bhavataṇhā"
+- tapOn: "anseio por não existir"
+- tapOn: "taṇhā"
+- tapOn: "sede, anseio"
+- tapOn: "kāmataṇhā"
+- tapOn: "anseio por prazeres sensuais"
+- tapOn: "Verificar"
+- assertVisible: "Quase. Tudo bem errar por aqui."
+- takeScreenshot: flow-02-l2-match-wrong
+- tapOn: "Continuar"
+- assertVisible: "5 de 6"
+- tapOn: "Abandoná-la"
+- tapOn: "Verificar"
+- tapOn: "Continuar"
+- assertVisible: "6 de 6"
+# reflexão pulada
+- tapOn: "Pular por agora"
+- extendedWaitUntil:
+    visible: "PRÁTICA"
+    timeout: 10000
+- tapOn: "Terminar"
+- extendedWaitUntil:
+    visible: "Lição concluída"
+    timeout: 10000
+- assertVisible: "Próxima lição liberada: A cessação"
+- tapOn: "Voltar à trilha"
+- assertVisible: "Unidade 1 · 2 de 5 lições"
+- scrollUntilVisible:
+    element: "A cessação, lição atual"
+
+# ---------- Lição 3: A cessação ----------
+- tapOn: "Começar"
+- extendedWaitUntil:
+    visible: "1 de 6"
+    timeout: 10000
+- assertVisible: "A terceira nobre verdade"
+- assertVisible: "SN 56.11"
+- tapOn: "Continuar"
+- tapOn: "o anseio desvanece e é solto"
+- tapOn: "Verificar"
+- tapOn: "Continuar"
+- assertVisible: "O primeiro a compreender"
+- assertVisible: "SN 56.11"
+- tapOn: "Continuar"
+- assertVisible: "4 de 6"
+- tapOn: "virāga"
+- tapOn: "desvanecer do desejo"
+- tapOn: "nibbāna"
+- tapOn: "extinção, como uma chama que se apaga"
+- tapOn: "nirodha"
+- tapOn: "cessação"
+- tapOn: "paṭinissagga"
+- tapOn: "soltar, deixar ir"
+- tapOn: "Verificar"
+- assertVisible: "Isso mesmo."
+- tapOn: "Continuar"
+- assertVisible: "5 de 6"
+- tapOn: "Realizá-la"
+- tapOn: "Verificar"
+- tapOn: "Continuar"
+- assertVisible: "6 de 6"
+# segunda reflexão salva
+- tapOn: "Sua reflexão.*"
+- inputText: "Conversar com um amigo ajudou"
+- takeScreenshot: flow-02-l3-reflection
+- tapOn: "Salvar no diário"
+- extendedWaitUntil:
+    visible: "PRÁTICA"
+    timeout: 10000
+- tapOn: "Terminar"
+- extendedWaitUntil:
+    visible: "Lição concluída"
+    timeout: 10000
+- assertVisible: "Próxima lição liberada: O caminho"
+- tapOn: "Voltar à trilha"
+- assertVisible: "Unidade 1 · 3 de 5 lições"
+- scrollUntilVisible:
+    element: "O caminho, lição atual"
+
+# ---------- Lição 4: O caminho ----------
+- tapOn: "Começar"
+- extendedWaitUntil:
+    visible: "1 de 6"
+    timeout: 10000
+- assertVisible: "A quarta nobre verdade"
+- assertVisible: "SN 56.11"
+- tapOn: "Continuar"
+- assertVisible: "O que é visão correta\\?"
+- assertVisible: "SN 45.8"
+- tapOn: "Continuar"
+- assertVisible: "ORDENE"
+- tapOn: "Visão correta"
+- tapOn: "Propósito correto"
+- tapOn: "Fala correta"
+- tapOn: "Ação correta"
+- tapOn: "Meio de vida correto"
+- tapOn: "Esforço correto"
+- tapOn: "Atenção plena correta"
+- tapOn: "Imersão correta"
+- takeScreenshot: flow-02-l4-order
+- tapOn: "Verificar"
+- assertVisible: "Isso mesmo."
+- tapOn: "Continuar"
+- assertVisible: "4 de 6"
+- tapOn: "sammā-diṭṭhi"
+- tapOn: "visão correta"
+- tapOn: "sammā-sati"
+- tapOn: "atenção plena correta"
+- tapOn: "sammā-vācā"
+- tapOn: "fala correta"
+- tapOn: "sammā-samādhi"
+- tapOn: "imersão correta"
+- tapOn: "Verificar"
+- tapOn: "Continuar"
+- assertVisible: "5 de 6"
+- assertVisible: "SN 45.8"
+- tapOn: "De falar com desconhecidos"
+- tapOn: "Verificar"
+- assertVisible: "Quase. Tudo bem errar por aqui."
+- tapOn: "Continuar"
+- assertVisible: "6 de 6"
+- tapOn: "Pular por agora"
+- extendedWaitUntil:
+    visible: "PRÁTICA"
+    timeout: 10000
+- tapOn: "Terminar"
+- extendedWaitUntil:
+    visible: "Lição concluída"
+    timeout: 10000
+- assertVisible: "Próxima lição liberada: Revisão"
+- tapOn: "Voltar à trilha"
+- assertVisible: "Unidade 1 · 4 de 5 lições"
+# o botão "Começar" da Revisão fica atrás da barra de abas: rolar até ele
+- scrollUntilVisible:
+    element: "Começar"
+    centerElement: true
+
+# ---------- Lição 5: Revisão ----------
+- tapOn: "Começar"
+- extendedWaitUntil:
+    visible: "1 de 7"
+    timeout: 10000
+- assertVisible: "O caminho do meio"
+- assertVisible: "SN 56.11"
+- tapOn: "Continuar"
+- tapOn: "A entrega aos prazeres sensuais e a automortificação"
+- tapOn: "Verificar"
+- tapOn: "Continuar"
+- assertVisible: "3 de 7"
+# ordenar com erro de propósito (origem e cessação trocadas)
+- tapOn: "Sofrimento \\(dukkha\\)"
+- tapOn: "Cessação do sofrimento \\(nirodha\\)"
+- tapOn: "Origem do sofrimento \\(samudaya\\)"
+- tapOn: "Caminho que leva à cessação \\(magga\\)"
+- tapOn: "Verificar"
+- assertVisible: "Quase. Tudo bem errar por aqui."
+- takeScreenshot: flow-02-l5-order-wrong
+- tapOn: "Continuar"
+- assertVisible: "4 de 7"
+- tapOn: "dukkha"
+- tapOn: "deve ser compreendido"
+- tapOn: "samudaya"
+- tapOn: "deve ser abandonado"
+- tapOn: "nirodha"
+- tapOn: "deve ser realizado"
+- tapOn: "magga"
+- tapOn: "deve ser desenvolvido"
+- tapOn: "Verificar"
+- assertVisible: "Isso mesmo."
+- tapOn: "Continuar"
+- assertVisible: "Um punhado de folhas"
+- assertVisible: "SN 56.31"
+- tapOn: "Continuar"
+- assertVisible: "6 de 7"
+- tapOn: "As quatro nobres verdades"
+- tapOn: "Verificar"
+- tapOn: "Continuar"
+- assertVisible: "7 de 7"
+- tapOn: "Pular por agora"
+- extendedWaitUntil:
+    visible: "PRÁTICA"
+    timeout: 10000
+- tapOn: "Terminar"
+- extendedWaitUntil:
+    visible: "Lição concluída"
+    timeout: 10000
+- assertVisible: "Você concluiu a Unidade 1. Que bonito caminho."
+- takeScreenshot: flow-02-unit-complete
+- tapOn: "Voltar à trilha"
+- assertVisible: "Unidade concluída. Você pode refazer qualquer lição quando quiser."
+- assertVisible: "Revisão, concluída"
+- takeScreenshot: flow-02-path-after

@@ -1,0 +1,45 @@
+# Roteiro 3: sessão de meditação com timer (1 min, chuva) até o fim,
+# e uma segunda sessão (fogueira) pausada e encerrada antes do fim.
+appId: app.conceitos.budismo
+name: 03 meditacao
+---
+- launchApp
+- tapOn: "Meditar"
+- assertVisible: "Sente-se com conforto. Sem pressa."
+- tapOn: "1 min"
+- tapOn: "Chuva"
+- assertVisible: "minuto"
+- takeScreenshot: flow-03-setup
+- tapOn: "Começar"
+- extendedWaitUntil:
+    visible: "Pausar"
+    timeout: 10000
+- assertVisible: "chuva"
+- takeScreenshot: flow-03-running
+- extendedWaitUntil:
+    visible: "Que bom que você sentou"
+    timeout: 90000
+- assertVisible: "1:00 de prática hoje."
+- takeScreenshot: flow-03-done
+- tapOn: "Voltar"
+# Sessão encerrada antes do fim
+- tapOn: "1 min"
+- tapOn: "Fogueira"
+- tapOn: "Começar"
+- extendedWaitUntil:
+    visible: "Pausar"
+    timeout: 10000
+- tapOn: "Pausar"
+- assertVisible: "em pausa"
+- assertVisible: "Retomar"
+- tapOn: "Encerrar"
+- extendedWaitUntil:
+    visible: "Que bom que você sentou"
+    timeout: 10000
+- assertVisible: "Cada minuto conta. Volte quando quiser."
+- takeScreenshot: flow-03-ended-early
+- tapOn: "Voltar"
+- tapOn: "Progresso"
+- assertVisible: "dia de prática"
+- assertVisible: "minutos"
+- takeScreenshot: flow-03-progress

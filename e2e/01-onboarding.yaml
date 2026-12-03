@@ -1,0 +1,21 @@
+# Roteiro 1: primeiro uso e onboarding (instalação limpa)
+# Rodar a partir de e2e/: maestro --device <udid> test 01-onboarding.yaml
+appId: app.conceitos.budismo
+name: 01 onboarding
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Conceitos de budismo"
+    timeout: 15000
+- assertVisible: "Tudo fica salvo só neste aparelho."
+- takeScreenshot: flow-01-onboarding
+- tapOn: "Começar"
+- extendedWaitUntil:
+    visible: "As Quatro Nobres Verdades"
+    timeout: 10000
+- assertVisible: "Unidade 1 · 0 de 5 lições"
+- assertVisible: "O sofrimento, lição atual"
+- assertVisible: "A origem, bloqueada"
+- assertVisible: "Revisão, bloqueada"
+- takeScreenshot: flow-01-path-before

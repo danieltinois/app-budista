@@ -44,3 +44,6 @@ example
 
 # claude
 .claude/.cc-writes
+
+# client test evidence (screenshots per tag)
+e2e/screenshots/
