@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Ship the "História" tab with a working audiobook player (lock screen, resume, synced script, speed, sleep timer, mini-player) and chapter 1 narrated by a Google neural voice chosen by Daniel.
+**Goal:** Ship the "História" tab with a working audiobook player (lock screen, resume, synced script, speed, sleep timer, mini-player) and chapter 1 narrated by a local Chatterbox voice chosen by Daniel (amended: was Google TTS).
 
 **Architecture:** Chapters are JSON content in the `content` module; a new `audiobook` module (api + impl) owns the player state machine (over an `AudioPort` so it is testable) and listening progress in SQLite; a dev-only script narrates chapters with Google Cloud TTS and writes the audio asset plus paragraph timings back into the chapter JSON. Screens follow the approved Figma design.
 

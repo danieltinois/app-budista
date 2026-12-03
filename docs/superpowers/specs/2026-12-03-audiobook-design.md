@@ -23,7 +23,7 @@ Success:
 | Format | Short chapters (8–12 min), 24 chapters, about 4 h |
 | Coverage | The whole history, nothing missing (outline below) |
 | Voice | Pre-generated neural voice, bundled in the app (offline) |
-| Provider | Google Cloud Text-to-Speech, starting inside the free quota (Daniel has trial credit) |
+| Provider | Local Chatterbox Multilingual (MIT), generated on Daniel's Mac (no card, no cloud). Amended 2026-12-03; was Google Cloud TTS |
 | Where | New tab "História" |
 | Player | Lock-screen playback, resume, synced script, speed and sleep timer |
 | Practice | A chapter heard to the end (≥ 95%) counts as a practice day |
@@ -136,7 +136,11 @@ type HistoryChapter = {
 Module rules: `audiobook/impl` imports the `content` and `progress` APIs; screens use only APIs; no new exception in
 `module-rules.json`. The composition root creates the player and progress service; the provider exposes them.
 
-## Narration pipeline (`scripts/narrate.ts`, dev only)
+## Narration pipeline (`scripts/narrate/narrate.ts`, dev only)
+
+> Amended 2026-12-03: synthesis runs locally with Chatterbox Multilingual (MIT) in `scripts/narrate/local` (uv
+> environment, weights in the git-ignored `.narration-cache/hf`). The Google-specific points below (ADC, free quota)
+> no longer apply; the ceiling now limits characters per run to keep a run within about one part of the book.
 
 - Run with `pnpm narrate [chapterIds…]`. Auth with Application Default Credentials
   (`gcloud auth application-default login`) and the project id in an environment variable. No key file in the repo;
