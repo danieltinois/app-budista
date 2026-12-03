@@ -58,31 +58,50 @@ def seamless(samples: list[float], crossfade: float = 1.5) -> list[float]:
     return body
 
 
-def rain(seconds: float = 24.0, seed: int = 7) -> list[float]:
+def rain(seconds: float = 24.0, seed: int = 33) -> list[float]:
+    """Rain on a window (chosen by ear on 2026-12-02): a warm pink-noise bed
+    plus individual droplets, each a short sine whose pitch glides down."""
     rnd = random.Random(seed)
     n = int(seconds * RATE)
+    drops_per_s, big_per_s, bed_gain, drop_gain, cutoff = 28, 10, 0.7, 0.32, 1000
+    b0 = b1 = b2 = b3 = b4 = b5 = b6 = 0.0
+    lp1 = lp2 = 0.0
+    a = 1 - math.exp(-2 * math.pi * cutoff / RATE)
+    drops: list[list[float]] = []  # amp, freq, decay (samples), age, phase, glide
     out = []
-    lp = 0.0
-    hp_prev_in = 0.0
-    hp = 0.0
-    drops: list[list[float]] = []
-    for _ in range(n):
-        white = rnd.uniform(-1, 1)
-        lp += 0.35 * (white - lp)  # soften the hiss
-        hp = 0.97 * (hp + lp - hp_prev_in)  # remove rumble
-        hp_prev_in = lp
-        if rnd.random() < 0.0009:
-            drops.append([rnd.uniform(0.3, 1.0), rnd.uniform(0.0015, 0.004) * RATE, 0.0])
+    p_small = drops_per_s / RATE
+    p_big = big_per_s / RATE
+    for i in range(n):
+        w = rnd.uniform(-1, 1)
+        # pink noise (Paul Kellet) through two one-pole low-passes: soft, no hiss
+        b0 = 0.99886 * b0 + w * 0.0555179
+        b1 = 0.99332 * b1 + w * 0.0750759
+        b2 = 0.96900 * b2 + w * 0.1538520
+        b3 = 0.86650 * b3 + w * 0.3104856
+        b4 = 0.55000 * b4 + w * 0.5329522
+        b5 = -0.7616 * b5 - w * 0.0168980
+        pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11
+        b6 = w * 0.115926
+        lp1 += a * (pink - lp1)
+        lp2 += a * (lp1 - lp2)
+        slow = 0.85 + 0.15 * math.sin(2 * math.pi * 0.07 * i / RATE) * math.sin(2 * math.pi * 0.031 * i / RATE)
+        if rnd.random() < p_small:
+            drops.append([rnd.uniform(0.15, 0.6), rnd.uniform(1400, 3800), rnd.uniform(0.003, 0.009) * RATE, 0, 0.0, rnd.uniform(0.35, 0.6)])
+        if rnd.random() < p_big:
+            drops.append([rnd.uniform(0.4, 1.0), rnd.uniform(420, 900), rnd.uniform(0.012, 0.03) * RATE, 0, 0.0, rnd.uniform(0.5, 0.75)])
         d = 0.0
         alive = []
-        for drop in drops:
-            amp, length, pos = drop
-            d += amp * math.exp(-pos / (length / 4)) * rnd.uniform(-1, 1)
-            drop[2] = pos + 1
-            if pos < length:
-                alive.append(drop)
+        for dr in drops:
+            amp, f, dec, age, ph, glide = dr
+            fi = f * (glide + (1 - glide) * math.exp(-age / dec))
+            ph += 2 * math.pi * fi / RATE
+            d += amp * math.exp(-age / dec) * math.sin(ph) * min(1.0, age / 12)
+            dr[3] = age + 1
+            dr[4] = ph
+            if age < dec * 6:
+                alive.append(dr)
         drops = alive
-        out.append(0.6 * hp + 0.25 * d)
+        out.append(bed_gain * lp2 * slow + drop_gain * d)
     return seamless(out)
 
 
@@ -148,7 +167,7 @@ def complete() -> list[float]:
 # name -> (generator, peak level). UI sounds are kept low on purpose.
 SOUNDS = {
     "bell": (bell, 0.89),
-    "rain": (rain, 0.89),
+    "rain": (rain, 0.6, 128000),
     "fire": (fire, 0.89),
     "ui-tap": (tap, 0.24),
     "ui-correct": (correct, 0.14),
@@ -161,13 +180,14 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     only = set(sys.argv[1:])
     with tempfile.TemporaryDirectory() as tmp:
-        for name, (make, level) in SOUNDS.items():
+        for name, (make, level, *rest) in SOUNDS.items():
+            bitrate = rest[0] if rest else 96000
             if only and name not in only:
                 continue
             wav = Path(tmp) / f"{name}.wav"
             write_wav(wav, make(), level)
             target = OUT / f"{name}.m4a"
-            subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "96000", str(wav), str(target)], check=True)
+            subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", str(bitrate), str(wav), str(target)], check=True)
             print(f"wrote {target}", file=sys.stderr)
 
 
