@@ -1,0 +1,98 @@
+{
+  "id": "u1-l1-dukkha",
+  "unitId": "unit-1",
+  "order": 1,
+  "title": "O sofrimento",
+  "keyword": "dukkha",
+  "summary": "A primeira nobre verdade: reconhecer aquilo que pesa, sem drama e sem culpa.",
+  "estimatedMinutes": 5,
+  "review": "pending",
+  "translationNote": "Trechos canônicos traduzidos para o português por IA a partir da tradução inglesa de Bhikkhu Sujato (CC0). Revisão humana pendente.",
+  "exercises": [
+    {
+      "id": "u1-l1-e1",
+      "type": "reading",
+      "title": "Uma palavra difícil de traduzir",
+      "body": "Dukkha costuma ser traduzido como \"sofrimento\", mas o sentido é mais amplo: insatisfação, desconforto, a sensação de que algo não se encaixa. A primeira nobre verdade não diz que a vida é só dor. Ela convida a olhar com honestidade para aquilo que pesa."
+    },
+    {
+      "id": "u1-l1-e2",
+      "type": "reading",
+      "title": "A primeira nobre verdade",
+      "body": "Em seu primeiro discurso depois do despertar, o Buda descreve o sofrimento assim:",
+      "quote": {
+        "text": "Esta é a nobre verdade do sofrimento. Renascer é sofrimento; a velhice é sofrimento; a doença é sofrimento; a morte é sofrimento; estar junto do que não se ama é sofrimento; separar-se do que se ama é sofrimento; não conseguir o que se deseja é sofrimento. Em resumo, os cinco agregados do apego são sofrimento.",
+        "source": {
+          "ref": "SN 56.11",
+          "segments": "sn56.11:4.1–4.2",
+          "translator": "Bhikkhu Sujato",
+          "license": "CC0-1.0",
+          "url": "https://suttacentral.net/sn56.11/en/sujato"
+        }
+      }
+    },
+    {
+      "id": "u1-l1-e3",
+      "type": "multiple-choice",
+      "prompt": "Segundo o trecho, qual destes é citado como sofrimento?",
+      "options": [
+        "Não conseguir o que se deseja",
+        "Ter amigos por perto",
+        "Aprender algo novo",
+        "Descansar depois do trabalho"
+      ],
+      "answerIndex": 0,
+      "explanation": "O trecho lista situações que todos vivem: doença, velhice, separar-se do que se ama e não conseguir o que se deseja."
+    },
+    {
+      "id": "u1-l1-e4",
+      "type": "multiple-choice",
+      "prompt": "Para o Buda, o que se deve fazer com a verdade do sofrimento?",
+      "quote": {
+        "text": "Esta nobre verdade do sofrimento deve ser completamente compreendida.",
+        "source": {
+          "ref": "SN 56.11",
+          "segments": "sn56.11:5.2",
+          "translator": "Bhikkhu Sujato",
+          "license": "CC0-1.0",
+          "url": "https://suttacentral.net/sn56.11/en/sujato"
+        }
+      },
+      "options": [
+        "Compreendê-la por completo",
+        "Fugir dela",
+        "Sentir culpa por ela"
+      ],
+      "answerIndex": 0,
+      "explanation": "A tarefa diante do sofrimento é compreendê-lo. Compreender não é se culpar nem se desesperar."
+    },
+    {
+      "id": "u1-l1-e5",
+      "type": "match",
+      "prompt": "Associe cada termo em pāli ao seu significado.",
+      "pairs": [
+        { "term": "dukkha", "meaning": "sofrimento, insatisfação" },
+        { "term": "ariya sacca", "meaning": "nobre verdade" },
+        { "term": "khandha", "meaning": "agregado" }
+      ],
+      "explanation": "No trecho, os \"cinco agregados do apego\" (pañc'upādānakkhandhā) resumem tudo o que é sofrimento."
+    },
+    {
+      "id": "u1-l1-e6",
+      "type": "reflection",
+      "prompt": "Pense em algo pequeno que tem incomodado você nesta semana. Sem julgar, como você descreveria esse incômodo?",
+      "hint": "Fica salvo só no seu diário, neste aparelho. Você pode pular."
+    }
+  ],
+  "practice": {
+    "kind": "breathing",
+    "title": "Um minuto de respiração",
+    "steps": [
+      "Sente-se de um jeito confortável.",
+      "Respire naturalmente, sem controlar o ritmo.",
+      "Note o ar entrando e saindo.",
+      "Se algum incômodo aparecer, apenas perceba: \"isto é desconforto\"."
+    ],
+    "durationSeconds": 60
+  }
+}

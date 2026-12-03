@@ -1,0 +1,108 @@
+{
+  "id": "u1-l3-nirodha",
+  "unitId": "unit-1",
+  "order": 3,
+  "title": "A cessação",
+  "keyword": "nirodha",
+  "summary": "A terceira nobre verdade: o sofrimento pode cessar quando o anseio é solto.",
+  "estimatedMinutes": 5,
+  "review": "pending",
+  "translationNote": "Trechos canônicos traduzidos para o português por IA a partir da tradução inglesa de Bhikkhu Sujato (CC0). Revisão humana pendente.",
+  "exercises": [
+    {
+      "id": "u1-l3-e1",
+      "type": "reading",
+      "title": "A terceira nobre verdade",
+      "body": "A terceira verdade traz uma boa notícia: o sofrimento não é permanente. Ele pode cessar.",
+      "quote": {
+        "text": "Esta é a nobre verdade da cessação do sofrimento. É o desvanecer e a cessação sem resto desse mesmo anseio; abrir mão dele, deixá-lo ir, libertar-se dele e não se apegar a ele.",
+        "source": {
+          "ref": "SN 56.11",
+          "segments": "sn56.11:4.6–4.7",
+          "translator": "Bhikkhu Sujato",
+          "license": "CC0-1.0",
+          "url": "https://suttacentral.net/sn56.11/en/sujato"
+        }
+      }
+    },
+    {
+      "id": "u1-l3-e2",
+      "type": "multiple-choice",
+      "prompt": "Segundo o trecho, a cessação do sofrimento acontece quando…",
+      "options": [
+        "o anseio desvanece e é solto",
+        "conseguimos tudo o que queremos",
+        "nos afastamos de todas as pessoas"
+      ],
+      "answerIndex": 0,
+      "explanation": "A cessação não vem de satisfazer cada desejo, e sim de soltar o próprio anseio."
+    },
+    {
+      "id": "u1-l3-e3",
+      "type": "reading",
+      "title": "O primeiro a compreender",
+      "body": "Enquanto ouvia este discurso, Koṇḍañña, um dos cinco primeiros ouvintes, compreendeu o ensinamento. O texto resume o que ele viu assim:",
+      "quote": {
+        "text": "Tudo o que está sujeito a surgir está sujeito a cessar.",
+        "source": {
+          "ref": "SN 56.11",
+          "segments": "sn56.11:11.2",
+          "translator": "Bhikkhu Sujato",
+          "license": "CC0-1.0",
+          "url": "https://suttacentral.net/sn56.11/en/sujato"
+        }
+      }
+    },
+    {
+      "id": "u1-l3-e4",
+      "type": "match",
+      "prompt": "Associe cada termo em pāli ao seu significado.",
+      "pairs": [
+        { "term": "nirodha", "meaning": "cessação" },
+        { "term": "virāga", "meaning": "desvanecer do desejo" },
+        { "term": "paṭinissagga", "meaning": "soltar, deixar ir" },
+        { "term": "nibbāna", "meaning": "extinção, como uma chama que se apaga" }
+      ],
+      "explanation": "Virāga e paṭinissagga aparecem no próprio trecho (SN 56.11:4.7). Nibbāna é a meta para a qual o caminho conduz (SN 56.11:2.4)."
+    },
+    {
+      "id": "u1-l3-e5",
+      "type": "multiple-choice",
+      "prompt": "O que o Buda diz que se deve fazer com a cessação do sofrimento?",
+      "quote": {
+        "text": "Esta nobre verdade da cessação do sofrimento deve ser realizada.",
+        "source": {
+          "ref": "SN 56.11",
+          "segments": "sn56.11:7.2",
+          "translator": "Bhikkhu Sujato",
+          "license": "CC0-1.0",
+          "url": "https://suttacentral.net/sn56.11/en/sujato"
+        }
+      },
+      "options": [
+        "Realizá-la",
+        "Abandoná-la",
+        "Temê-la"
+      ],
+      "answerIndex": 0,
+      "explanation": "A cessação é algo a ser realizado, isto é, vivido diretamente, e não só entendido em teoria."
+    },
+    {
+      "id": "u1-l3-e6",
+      "type": "reflection",
+      "prompt": "Lembre de uma preocupação que um dia pareceu enorme e depois passou. O que ajudou você a soltá-la?",
+      "hint": "Fica salvo só no seu diário, neste aparelho. Você pode pular."
+    }
+  ],
+  "practice": {
+    "kind": "breathing",
+    "title": "Respirar e soltar",
+    "steps": [
+      "Inspire contando até quatro.",
+      "Expire devagar, contando até seis.",
+      "A cada expiração, solte um pouco os ombros.",
+      "Note que cada respiração surge e cessa por conta própria."
+    ],
+    "durationSeconds": 120
+  }
+}

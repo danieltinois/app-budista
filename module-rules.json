@@ -1,0 +1,16 @@
+{
+  "$comment": "Module boundaries checked by dependency-cruiser (.dependency-cruiser.cjs). Implementation imports API. API does not import API. Implementation does not import implementation. Screens use only APIs; only src/services (the composition root) wires implementations.",
+  "modules": ["content", "lesson-engine", "progress", "meditation", "journal", "ui"],
+  "exceptions": [
+    {
+      "from": "lesson-engine/api",
+      "to": "content/api",
+      "reason": "The engine runs lessons and exercises, so its API speaks in content types instead of duplicating them."
+    },
+    {
+      "from": "ui/api",
+      "to": "ui/impl",
+      "reason": "The design system API re-exports its components; there is no other implementation to swap."
+    }
+  ]
+}

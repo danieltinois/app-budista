@@ -1,0 +1,35 @@
+# Roteiro 4: fechar o app por completo e reabrir; progresso salvo, sem onboarding.
+# Pré-condição: rodar depois de 01..03 (sem clearState).
+appId: app.conceitos.budismo
+name: 04 persistencia
+---
+- stopApp
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Trilha"
+    timeout: 15000
+- assertNotVisible: "Conceitos de budismo"
+# a trilha pode abrir rolada até a última lição: subir até o cabeçalho
+- scrollUntilVisible:
+    element: "Unidade 1 · 5 de 5 lições"
+    direction: UP
+- assertVisible: "As Quatro Nobres Verdades"
+- assertVisible: "1 dia de prática"
+- assertVisible: "O sofrimento, concluída"
+- assertVisible: "A origem, concluída"
+- assertVisible: "A cessação, concluída"
+- assertVisible: "O caminho, concluída"
+- scrollUntilVisible:
+    element: "Revisão, concluída"
+- takeScreenshot: flow-04-path-after-reopen
+- tapOn: "Progresso"
+- assertVisible: "Seu caminho"
+- assertVisible: "dia de prática"
+- assertVisible: "lições"
+- assertVisible: "DIÁRIO"
+- assertVisible: "hoje · O sofrimento"
+- assertVisible: "Me incomoda a pressa no trabalho"
+- assertVisible: "hoje · A cessação"
+- assertVisible: "Conversar com um amigo ajudou"
+- takeScreenshot: flow-04-progress-after-reopen

@@ -1,0 +1,120 @@
+{
+  "id": "u1-l5-revisao",
+  "unitId": "unit-1",
+  "order": 5,
+  "title": "Revisão",
+  "keyword": "ariya sacca",
+  "summary": "Juntando as quatro verdades: o caminho do meio e um punhado de folhas.",
+  "estimatedMinutes": 7,
+  "review": "pending",
+  "translationNote": "Trechos canônicos traduzidos para o português por IA a partir da tradução inglesa de Bhikkhu Sujato (CC0). Revisão humana pendente.",
+  "exercises": [
+    {
+      "id": "u1-l5-e1",
+      "type": "reading",
+      "title": "O caminho do meio",
+      "body": "O primeiro discurso começa antes das quatro verdades, com um conselho sobre equilíbrio:",
+      "quote": {
+        "text": "Mendicantes, estes dois extremos não devem ser cultivados por quem deixou a vida em família. Quais dois? A entrega aos prazeres sensuais, que é baixa, grosseira, comum, ignóbil e sem proveito. E a entrega à automortificação, que é dolorosa, ignóbil e sem proveito. Evitando esses dois extremos, o Realizado compreendeu o caminho do meio, que dá visão e conhecimento, e leva à paz, ao conhecimento direto, ao despertar e à extinção.",
+        "source": {
+          "ref": "SN 56.11",
+          "segments": "sn56.11:2.1–2.4",
+          "translator": "Bhikkhu Sujato",
+          "license": "CC0-1.0",
+          "url": "https://suttacentral.net/sn56.11/en/sujato"
+        }
+      }
+    },
+    {
+      "id": "u1-l5-e2",
+      "type": "multiple-choice",
+      "prompt": "O caminho do meio evita quais dois extremos?",
+      "options": [
+        "A entrega aos prazeres sensuais e a automortificação",
+        "O trabalho e o descanso",
+        "A fala e o silêncio"
+      ],
+      "answerIndex": 0,
+      "explanation": "Nem buscar prazer o tempo todo, nem se castigar: o caminho do meio fica entre os dois."
+    },
+    {
+      "id": "u1-l5-e3",
+      "type": "order",
+      "prompt": "Coloque as quatro nobres verdades em ordem.",
+      "items": [
+        "Sofrimento (dukkha)",
+        "Origem do sofrimento (samudaya)",
+        "Cessação do sofrimento (nirodha)",
+        "Caminho que leva à cessação (magga)"
+      ],
+      "explanation": "É a ordem do primeiro discurso: reconhecer o problema, sua causa, que ele pode terminar e como chegar lá."
+    },
+    {
+      "id": "u1-l5-e4",
+      "type": "match",
+      "prompt": "Associe cada verdade à tarefa que o discurso indica para ela.",
+      "pairs": [
+        { "term": "dukkha", "meaning": "deve ser compreendido" },
+        { "term": "samudaya", "meaning": "deve ser abandonado" },
+        { "term": "nirodha", "meaning": "deve ser realizado" },
+        { "term": "magga", "meaning": "deve ser desenvolvido" }
+      ],
+      "explanation": "Em SN 56.11 (SN 56.11:5.2, 6.2, 7.2 e 8.2), cada verdade vem com uma tarefa própria."
+    },
+    {
+      "id": "u1-l5-e5",
+      "type": "reading",
+      "title": "Um punhado de folhas",
+      "body": "Em outro discurso, num bosque, o Buda pega algumas folhas na mão e pergunta aos mendicantes:",
+      "quote": {
+        "text": "“O que vocês acham, mendicantes? O que é mais: as poucas folhas na minha mão ou as que estão no bosque acima?” “Senhor, as poucas folhas na sua mão são uma quantidade pequena. Há muito mais folhas no bosque acima.” “Do mesmo modo, há muito mais coisas que conheci diretamente mas não expliquei a vocês. O que expliquei é uma quantidade pequena.”",
+        "source": {
+          "ref": "SN 56.31",
+          "segments": "sn56.31:1.3–1.8",
+          "translator": "Bhikkhu Sujato",
+          "license": "CC0-1.0",
+          "url": "https://suttacentral.net/sn56.31/en/sujato"
+        }
+      }
+    },
+    {
+      "id": "u1-l5-e6",
+      "type": "multiple-choice",
+      "prompt": "E o que está nesse punhado de folhas?",
+      "quote": {
+        "text": "E o que expliquei? Expliquei: ‘Isto é o sofrimento’… ‘Esta é a origem do sofrimento’… ‘Esta é a cessação do sofrimento’… ‘Esta é a prática que leva à cessação do sofrimento’.",
+        "source": {
+          "ref": "SN 56.31",
+          "segments": "sn56.31:2.1–2.2",
+          "translator": "Bhikkhu Sujato",
+          "license": "CC0-1.0",
+          "url": "https://suttacentral.net/sn56.31/en/sujato"
+        }
+      },
+      "options": [
+        "As quatro nobres verdades",
+        "A origem do universo",
+        "Previsões sobre o futuro"
+      ],
+      "answerIndex": 0,
+      "explanation": "Entre tudo o que poderia ensinar, o Buda escolheu as quatro nobres verdades, porque elas conduzem à paz e ao despertar (SN 56.31:3.2)."
+    },
+    {
+      "id": "u1-l5-e7",
+      "type": "reflection",
+      "prompt": "Das quatro nobres verdades, qual você quer levar para os próximos dias? Por quê?",
+      "hint": "Fica salvo só no seu diário, neste aparelho. Você pode pular."
+    }
+  ],
+  "practice": {
+    "kind": "meditation",
+    "title": "Três minutos de quietude",
+    "steps": [
+      "Sente-se confortavelmente e feche os olhos.",
+      "Respire três vezes, um pouco mais fundo.",
+      "Deixe a respiração voltar ao ritmo natural e apenas acompanhe.",
+      "Ao final, agradeça a si mesmo por este tempo de prática."
+    ],
+    "durationSeconds": 180
+  }
+}

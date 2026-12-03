@@ -1,0 +1,7 @@
+{
+  "id": "unit-1",
+  "order": 1,
+  "title": "As Quatro Nobres Verdades",
+  "description": "O primeiro ensinamento do Buda: o sofrimento, sua origem, sua cessação e o caminho.",
+  "lessonIds": ["u1-l1-dukkha", "u1-l2-samudaya", "u1-l3-nirodha", "u1-l4-magga", "u1-l5-revisao"]
+}
