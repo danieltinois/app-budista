@@ -1,6 +1,7 @@
-"""Synthesizes the meditation sounds (bell, rain, fire) so the app ships no third-party audio.
+"""Synthesizes the app sounds (meditation bell, rain, fire and the small UI sounds)
+so the app ships no third-party audio.
 
-Run: uv run --no-project scripts/generate-sounds.py
+Run: uv run --no-project scripts/generate-sounds.py [name ...]
 Writes WAV files to a temp dir and converts them to AAC (.m4a) in assets/sounds with macOS `afconvert`.
 """
 
@@ -17,9 +18,9 @@ RATE = 44100
 OUT = Path(__file__).resolve().parent.parent / "assets" / "sounds"
 
 
-def write_wav(path: Path, samples: list[float]) -> None:
+def write_wav(path: Path, samples: list[float], level: float = 0.89) -> None:
     peak = max(1e-9, max(abs(s) for s in samples))
-    scale = 0.89 / peak
+    scale = level / peak
     with wave.open(str(path), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
@@ -111,12 +112,63 @@ def fire(seconds: float = 24.0, seed: int = 11) -> list[float]:
     return seamless(out)
 
 
+def tone(freqs: list[tuple[float, float, float]], seconds: float, attack: float = 0.004) -> list[float]:
+    """Sum of decaying sines: (frequency, amplitude, decay seconds)."""
+    n = int(seconds * RATE)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        s = sum(a * math.exp(-t / d) * math.sin(2 * math.pi * f * t) for f, a, d in freqs)
+        fade = min(1.0, (n - i) / (0.05 * RATE))
+        out.append(s * min(1.0, t / attack) * fade)
+    return out
+
+
+def tap(seed: int = 3) -> list[float]:
+    """Soft wooden 'toc' for buttons: a short knock with a tiny noise transient."""
+    rnd = random.Random(seed)
+    body = tone([(210.0, 1.0, 0.018), (520.0, 0.35, 0.010), (1180.0, 0.12, 0.006)], 0.09, attack=0.0015)
+    return [s + 0.08 * rnd.uniform(-1, 1) * math.exp(-i / (0.003 * RATE)) for i, s in enumerate(body)]
+
+
+def correct() -> list[float]:
+    """Two gentle rising bell tones."""
+    first = tone([(784.0, 1.0, 0.35), (1568.0, 0.25, 0.2)], 0.22)
+    second = tone([(1046.5, 1.0, 0.5), (2093.0, 0.2, 0.25)], 0.7)
+    return first + second
+
+
+def gentle() -> list[float]:
+    """Neutral, warm single tone for a wrong answer (no buzz)."""
+    return tone([(392.0, 1.0, 0.25), (588.0, 0.3, 0.18)], 0.45, attack=0.01)
+
+
+def complete() -> list[float]:
+    """Short singing-bowl chord for the end of a lesson."""
+    return tone([(330.0, 1.0, 1.4), (494.0, 0.6, 1.1), (660.0, 0.35, 0.8), (895.0, 0.15, 0.5)], 2.6, attack=0.01)
+
+
+# name -> (generator, peak level). UI sounds are kept low on purpose.
+SOUNDS = {
+    "bell": (bell, 0.89),
+    "rain": (rain, 0.89),
+    "fire": (fire, 0.89),
+    "ui-tap": (tap, 0.35),
+    "ui-correct": (correct, 0.45),
+    "ui-gentle": (gentle, 0.35),
+    "ui-complete": (complete, 0.55),
+}
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    only = set(sys.argv[1:])
     with tempfile.TemporaryDirectory() as tmp:
-        for name, make in (("bell", bell), ("rain", rain), ("fire", fire)):
+        for name, (make, level) in SOUNDS.items():
+            if only and name not in only:
+                continue
             wav = Path(tmp) / f"{name}.wav"
-            write_wav(wav, make())
+            write_wav(wav, make(), level)
             target = OUT / f"{name}.m4a"
             subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "96000", str(wav), str(target)], check=True)
             print(f"wrote {target}", file=sys.stderr)
