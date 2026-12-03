@@ -7,7 +7,7 @@
 
 export type LessonStatus = 'locked' | 'available' | 'completed';
 
-export type PracticeOrigin = 'lesson' | 'meditation';
+export type PracticeOrigin = 'lesson' | 'meditation' | 'listening';
 
 export type PracticeDay = {
   /** Local calendar day, "YYYY-MM-DD". */
