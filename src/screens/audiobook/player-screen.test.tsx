@@ -132,6 +132,16 @@ describe('chapter player', () => {
     expect(screen.getByText(/Gethin, Rupert/)).toBeTruthy();
   });
 
+  it('shows the end of the chapter, counted as practice', async () => {
+    await renderPlayer();
+    await act(async () => fake.set({ status: 'ended', positionMs: 540_000 }));
+    expect(screen.getByText('Capítulo ouvido')).toBeTruthy();
+    expect(screen.getByText('Conta como dia de prática.')).toBeTruthy();
+    // Chapter 2 is not narrated yet, so the way out is back to the list.
+    expect(screen.getByTestId('chapter-done-back')).toBeTruthy();
+    expect(screen.queryByTestId('chapter-done-next')).toBeNull();
+  });
+
   it('shows "Em breve" without controls for a chapter not narrated yet', async () => {
     mockChapterId = '02-nascimento-juventude';
     await renderPlayer();

@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { LotusIcon, Orb, Screen, Txt, useTheme } from '@/modules/ui/api';
+import { BloomingLotus, Button, feel, LotusIcon, Orb, Pill, Screen, Txt, useTheme } from '@/modules/ui/api';
 import { nextRate, PlayerControls } from '@/screens/audiobook/controls';
 import { Transcript } from '@/screens/audiobook/transcript';
 import { useAudiobook } from '@/screens/audiobook/use-audiobook';
@@ -21,6 +21,11 @@ export default function ChapterPlayer() {
   const parts = content.listHistoryParts();
   const [sleepChoice, setSleepChoice] = useState<15 | 30 | null>(null);
   const narrated = !!chapter?.audio;
+  const ended = snap.chapterId === id && snap.status === 'ended';
+
+  useEffect(() => {
+    if (ended) feel.complete();
+  }, [ended]);
 
   useEffect(() => {
     if (!narrated || audiobook.snapshot().chapterId === id) return;
@@ -65,7 +70,12 @@ export default function ChapterPlayer() {
         </View>
       </View>
 
-      {narrated ? (
+      {ended ? (
+        <ChapterDone
+          onNext={neighbor(1)}
+          nextTitle={chapters[index + 1]?.title}
+        />
+      ) : narrated ? (
         <>
           <View style={{ flex: 1 }}>
             <Transcript chapter={chapter} current={view.paragraphIndex} onSeek={(i) => mine && audiobook.seekToParagraph(i)} />
@@ -100,5 +110,43 @@ export default function ChapterPlayer() {
         Narrado por voz de IA · roteiro com revisão pendente
       </Txt>
     </Screen>
+  );
+}
+
+function ChapterDone({ onNext, nextTitle }: { onNext: (() => void) | null; nextTitle?: string }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 24, paddingTop: 40, gap: 10 }} testID="chapter-done">
+      <Orb size={150} core={80} breathing>
+        <BloomingLotus size={44} color={colors.onNode} />
+      </Orb>
+      <Txt variant="display" center style={{ marginTop: 12 }}>
+        Capítulo ouvido
+      </Txt>
+      <Txt variant="quote" color="muted" center style={{ fontSize: 17 }}>
+        Conta como dia de prática.
+      </Txt>
+      <View style={{ alignSelf: 'stretch', marginTop: 24, gap: 8 }}>
+        {onNext ? (
+          <>
+            <Button label="Próximo capítulo" onPress={onNext} testID="chapter-done-next" />
+            {nextTitle ? (
+              <Txt variant="quote" color="muted" center style={{ fontSize: 15 }}>
+                {nextTitle}
+              </Txt>
+            ) : null}
+          </>
+        ) : (
+          <>
+            <Pill style={{ alignSelf: 'center' }}>
+              <Txt variant="caption" color="honeyText">
+                Os próximos capítulos chegam em breve.
+              </Txt>
+            </Pill>
+            <Button label="Voltar à história" onPress={() => router.back()} testID="chapter-done-back" />
+          </>
+        )}
+      </View>
+    </View>
   );
 }

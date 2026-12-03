@@ -2,6 +2,7 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { MiniPlayer } from '@/screens/audiobook/mini-player';
 import { BookIcon, Breathe, feel, fonts, MeditateIcon, SlidingPill, SproutIcon, TrailIcon, Txt, useTheme } from '@/modules/ui/api';
 
 const icons = { index: TrailIcon, historia: BookIcon, meditar: MeditateIcon, progresso: SproutIcon } as const;
@@ -16,6 +17,7 @@ export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
   const active = slots[state.index];
   return (
     <View style={{ paddingHorizontal: 20, paddingBottom: Math.max(insets.bottom, 12), paddingTop: 8, backgroundColor: colors.bg }}>
+      <MiniPlayer />
       <View
         style={{
           flexDirection: 'row',
