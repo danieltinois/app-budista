@@ -15,3 +15,8 @@ export const GlowIn = Static;
 export const BloomingLotus = Static;
 export const useSoftPress = () => ({ style: {}, onPressIn: () => undefined, onPressOut: () => undefined });
 export const useSlidingProgress = (value: number) => ({ width: `${Math.round(value * 100)}%` });
+export const FocusIn = Static;
+export const Breathe = Static;
+export const SlidingPill = () => null;
+export const DrawOnPath = () => null;
+export const useCountUp = (value: number) => value;
