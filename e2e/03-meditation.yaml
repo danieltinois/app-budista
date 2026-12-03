@@ -19,7 +19,7 @@ name: 03 meditacao
 - extendedWaitUntil:
     visible: "Que bom que você sentou"
     timeout: 90000
-- assertVisible: "1:00 de prática hoje."
+- assertVisible: "1:00 de prática nesta sessão."
 - takeScreenshot: flow-03-done
 - tapOn: "Voltar"
 # Sessão encerrada antes do fim

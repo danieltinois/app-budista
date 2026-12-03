@@ -10,8 +10,11 @@ name: 04 persistencia
     visible: "Trilha"
     timeout: 15000
 - assertNotVisible: "Conceitos de budismo"
+# a trilha pode abrir rolada até a última lição: subir até o cabeçalho
+- scrollUntilVisible:
+    element: "Unidade 1 · 5 de 5 lições"
+    direction: UP
 - assertVisible: "As Quatro Nobres Verdades"
-- assertVisible: "Unidade 1 · 5 de 5 lições"
 - assertVisible: "1 dia de prática"
 - assertVisible: "O sofrimento, concluída"
 - assertVisible: "A origem, concluída"

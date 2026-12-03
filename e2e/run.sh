@@ -10,7 +10,7 @@ export MAESTRO_DRIVER_STARTUP_TIMEOUT=240000
 rc=0
 for f in 01-onboarding.yaml 02-unit1-lessons.yaml 03-meditation.yaml 04-persistence.yaml; do
   echo "=== $f"
-  maestro --device "$UDID" test --test-output-dir "$OUT/${f%.yaml}" "$f" || rc=1
+  timeout 1500 maestro --device "$UDID" test --test-output-dir "$OUT/${f%.yaml}" "$f" || rc=1
 done
 mkdir -p "screenshots/$TAG"
 find "$OUT" -name 'flow-*.png' -exec cp {} "screenshots/$TAG/" \;
