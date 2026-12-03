@@ -1,6 +1,6 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import type { LessonStatus, PracticeSummary } from '@/modules/progress/api';
@@ -8,8 +8,10 @@ import {
   Button,
   Card,
   CheckIcon,
+  DrawOnPath,
   feel,
   FlameIcon,
+  FocusIn,
   fonts,
   GlowIn,
   LockIcon,
@@ -31,6 +33,7 @@ export default function PathScreen() {
   const { content, progress } = useServices();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
+  const focused = useIsFocused();
   const unit = content.listUnits()[0];
   const lessons = content.listLessons(unit.id);
   const [statuses, setStatuses] = useState<Record<string, LessonStatus> | null>(null);
@@ -52,29 +55,31 @@ export default function PathScreen() {
 
   if (!statuses || !summary) return <Screen edges={['top']} />;
 
-  const { rows, height: trailHeight, path: d, currentId } = layoutTrail(lessons, statuses, width);
+  const { rows, height: trailHeight, path: d, length, currentId } = layoutTrail(lessons, statuses, width);
   const done = lessons.filter((l) => statuses[l.id] === 'completed').length;
 
   return (
     <Screen edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingBottom: 120 }} testID="path-screen">
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 8 }}>
-          <Txt variant="title" style={{ fontSize: 26 }}>
-            {greeting(new Date())}
-          </Txt>
-          <Pill>
-            <FlameIcon color={colors.honey} />
-            <Txt variant="caption" color="honeyText" style={{ fontFamily: fonts.sansExtraBold, fontSize: 14 }} testID="practice-days-chip">
-              {practiceDaysLabel(summary.totalDays)}
+        <FocusIn focused={focused}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 8 }}>
+            <Txt variant="title" style={{ fontSize: 26 }}>
+              {greeting(new Date())}
             </Txt>
-          </Pill>
-        </View>
-        <View style={{ paddingHorizontal: 24, paddingTop: 22, gap: 4 }}>
-          <Txt variant="caption" style={{ fontFamily: fonts.sansBold, fontSize: 14 }} testID="unit-progress">
-            {`Unidade ${unit.order} · ${done} de ${lessons.length} lições`}
-          </Txt>
-          <Txt variant="title">{unit.title}</Txt>
-        </View>
+            <Pill>
+              <FlameIcon color={colors.honey} />
+              <Txt variant="caption" color="honeyText" style={{ fontFamily: fonts.sansExtraBold, fontSize: 14 }} testID="practice-days-chip">
+                {practiceDaysLabel(summary.totalDays)}
+              </Txt>
+            </Pill>
+          </View>
+          <View style={{ paddingHorizontal: 24, paddingTop: 22, gap: 4 }}>
+            <Txt variant="caption" style={{ fontFamily: fonts.sansBold, fontSize: 14 }} testID="unit-progress">
+              {`Unidade ${unit.order} · ${done} de ${lessons.length} lições`}
+            </Txt>
+            <Txt variant="title">{unit.title}</Txt>
+          </View>
+        </FocusIn>
 
         {!currentId && (
           <Card tone="honey" style={{ marginHorizontal: 24, marginTop: 18 }}>
@@ -87,9 +92,12 @@ export default function PathScreen() {
         <View style={{ height: trailHeight, marginTop: 12 }}>
           <Svg width={width} height={trailHeight} style={{ position: 'absolute' }}>
             <Path d={d} stroke={colors.trail} strokeWidth={3} strokeLinecap="round" strokeDasharray="1 9" fill="none" />
+            <DrawOnPath d={d} length={length} cover={colors.bg} focused={focused} />
           </Svg>
-          {rows.map((r) => (
-            <LessonNode key={r.lesson.id} row={r} width={width} />
+          {rows.map((r, i) => (
+            <FocusIn key={r.lesson.id} focused={focused} delay={150 + i * 110} lift={8} pointerEvents="box-none" style={StyleSheet.absoluteFill}>
+              <LessonNode row={r} width={width} />
+            </FocusIn>
           ))}
         </View>
       </ScrollView>

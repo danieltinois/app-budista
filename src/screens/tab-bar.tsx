@@ -1,14 +1,19 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { fonts, MeditateIcon, SproutIcon, TrailIcon, Txt, useTheme } from '@/modules/ui/api';
+import { Breathe, feel, fonts, MeditateIcon, SlidingPill, SproutIcon, TrailIcon, Txt, useTheme } from '@/modules/ui/api';
 
 const icons = { index: TrailIcon, meditar: MeditateIcon, progresso: SproutIcon } as const;
 const labels = { index: 'Trilha', meditar: 'Meditar', progresso: 'Progresso' } as const;
 
-/** Floating pill tab bar from the approved design. */
+type Slot = { x: number; width: number };
+
+/** Floating pill tab bar from the approved design; the honey pill slides between tabs. */
 export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
   const { colors } = useTheme();
+  const [slots, setSlots] = useState<Record<number, Slot>>({});
+  const active = slots[state.index];
   return (
     <View style={{ paddingHorizontal: 20, paddingBottom: Math.max(insets.bottom, 12), paddingTop: 8, backgroundColor: colors.bg }}>
       <View
@@ -25,6 +30,7 @@ export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
           shadowRadius: 16,
         }}
       >
+        {active && <SlidingPill x={active.x} width={active.width} color={colors.honeyTint} />}
         {state.routes.map((route, i) => {
           const name = route.name as keyof typeof icons;
           const Icon = icons[name] ?? TrailIcon;
@@ -37,17 +43,19 @@ export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
               accessibilityRole="tab"
               accessibilityLabel={labels[name]}
               accessibilityState={{ selected: on }}
-              onPress={() => navigateToTab(route.key)}
-              style={{
-                alignItems: 'center',
-                gap: 3,
-                paddingVertical: 6,
-                paddingHorizontal: 14,
-                borderRadius: 18,
-                backgroundColor: on ? colors.honeyTint : 'transparent',
+              onLayout={(e) => {
+                const { x, width } = e.nativeEvent.layout;
+                setSlots((prev) => (prev[i]?.x === x && prev[i]?.width === width ? prev : { ...prev, [i]: { x, width } }));
               }}
+              onPress={() => {
+                if (!on) feel.tap();
+                navigateToTab(route.key);
+              }}
+              style={{ alignItems: 'center', gap: 3, paddingVertical: 6, paddingHorizontal: 14, borderRadius: 18 }}
             >
-              <Icon size={24} color={color} />
+              <Breathe active={on}>
+                <Icon size={24} color={color} />
+              </Breathe>
               <Txt variant="caption" style={{ fontSize: 12, color, fontFamily: on ? fonts.sansExtraBold : fonts.sansBold }}>
                 {labels[name] ?? route.name}
               </Txt>

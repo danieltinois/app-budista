@@ -27,6 +27,7 @@ export function layoutTrail(lessons: Lesson[], statuses: Record<string, LessonSt
     };
   });
   const height = heights.reduce((a, b) => a + b, 0);
+  const length = rows.slice(1).reduce((total, r, i) => total + cubicLength(rows[i], r), 0);
   const path = rows
     .map((r, i) => {
       if (i === 0) return `M ${r.x} ${r.y}`;
@@ -35,5 +36,25 @@ export function layoutTrail(lessons: Lesson[], statuses: Record<string, LessonSt
       return `C ${p.x} ${p.y + mid}, ${r.x} ${r.y - mid}, ${r.x} ${r.y}`;
     })
     .join(' ');
-  return { rows, height, path, currentId };
+  return { rows, height, path, length, currentId };
+}
+
+type Point = { x: number; y: number };
+
+/** Approximate length of the vertical-tangent cubic used between two nodes. */
+function cubicLength(p: Point, r: Point): number {
+  const mid = (r.y - p.y) / 2;
+  const c1 = { x: p.x, y: p.y + mid };
+  const c2 = { x: r.x, y: r.y - mid };
+  const at = (t: number, a: number, b: number, c: number, d: number) =>
+    (1 - t) ** 3 * a + 3 * (1 - t) ** 2 * t * b + 3 * (1 - t) * t ** 2 * c + t ** 3 * d;
+  let total = 0;
+  let prev = p;
+  for (let i = 1; i <= 24; i++) {
+    const t = i / 24;
+    const point = { x: at(t, p.x, c1.x, c2.x, r.x), y: at(t, p.y, c1.y, c2.y, r.y) };
+    total += Math.hypot(point.x - prev.x, point.y - prev.y);
+    prev = point;
+  }
+  return total;
 }

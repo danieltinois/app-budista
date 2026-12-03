@@ -1,13 +1,14 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import type { BackgroundSound } from '@/modules/meditation/api';
-import { Button, Chip, fonts, Orb, Screen, Txt } from '@/modules/ui/api';
+import { Button, Chip, FocusIn, fonts, Orb, Screen, Txt } from '@/modules/ui/api';
 import { useServices } from '@/services/provider';
 
 export default function MeditateScreen() {
   const { meditation } = useServices();
+  const focused = useIsFocused();
   const [minutes, setMinutes] = useState(3);
   const [sound, setSound] = useState<BackgroundSound>('silence');
 
@@ -23,15 +24,15 @@ export default function MeditateScreen() {
   return (
     <Screen edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingBottom: 12 }}>
-        <View style={{ paddingHorizontal: 24, paddingTop: 8 }}>
+        <FocusIn focused={focused} style={{ paddingHorizontal: 24, paddingTop: 8 }}>
           <Txt variant="display" style={{ fontSize: 30 }}>
             Meditar
           </Txt>
           <Txt variant="quote" color="muted" style={{ fontSize: 17, lineHeight: 22 }}>
             Sente-se com conforto. Sem pressa.
           </Txt>
-        </View>
-        <View style={{ alignItems: 'center', marginTop: 18 }}>
+        </FocusIn>
+        <FocusIn focused={focused} delay={80} lift={0} fromScale={0.88} style={{ alignItems: 'center', marginTop: 18 }}>
           <Orb size={220} core={120} breathing>
             <Txt variant="number" color="onNode" style={{ fontSize: 40, lineHeight: 46 }} testID="meditate-minutes">
               {String(minutes)}
@@ -40,8 +41,8 @@ export default function MeditateScreen() {
               {minutes === 1 ? 'minuto' : 'minutos'}
             </Txt>
           </Orb>
-        </View>
-        <View style={{ paddingHorizontal: 24, paddingTop: 20, gap: 10 }}>
+        </FocusIn>
+        <FocusIn focused={focused} delay={260} style={{ paddingHorizontal: 24, paddingTop: 20, gap: 10 }}>
           <Txt variant="label">Duração</Txt>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             {meditation.durationOptionsMinutes().map((m) => (
@@ -75,7 +76,7 @@ export default function MeditateScreen() {
           <Txt variant="caption" color="faint">
             Um sino suave marca o início e o fim.
           </Txt>
-        </View>
+        </FocusIn>
       </ScrollView>
       <View style={{ paddingHorizontal: 24, paddingBottom: 8 }}>
         <Button
