@@ -1,0 +1,80 @@
+# Roteiro 5: ouvir o capítulo 1 da história, retomar depois de fechar o app,
+# ouvir até o fim (conta como dia de prática) e ver o capítulo no Progresso.
+# Pré-condição: rodar depois de 01..04 (sem clearState).
+appId: app.conceitos.budismo
+name: 05 historia
+---
+- tapOn: "História"
+- extendedWaitUntil:
+    visible: "A história do budismo"
+    timeout: 10000
+- assertVisible: "0 de 24 capítulos ouvidos · narrado por voz de IA"
+- assertVisible: ".*2\\. .*em breve.*"
+- takeScreenshot: flow-05-history-list
+- tapOn:
+    id: "chapter-01-india-antiga"
+- extendedWaitUntil:
+    visible: "Narrado por voz de IA · roteiro com revisão pendente"
+    timeout: 10000
+- tapOn:
+    id: "player-toggle"
+- assertVisible: "Pausar"
+# pular para o 6º parágrafo (2:36) tocando nele no roteiro
+- scrollUntilVisible:
+    element:
+      id: "paragraph-5"
+- tapOn:
+    id: "paragraph-5"
+- takeScreenshot: flow-05-player-playing
+- tapOn:
+    id: "player-toggle"
+- assertVisible:
+    id: "player-position"
+    text: "2:3\\d"
+# fechar o app por completo e reabrir: a escuta continua de onde parou
+- stopApp
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Trilha"
+    timeout: 15000
+- tapOn: "História"
+- assertVisible: "Continuar ouvindo.*"
+- tapOn:
+    id: "continue-listening"
+- extendedWaitUntil:
+    visible:
+      id: "player-position"
+      text: "2:3\\d"
+    timeout: 10000
+- takeScreenshot: flow-05-player-resumed
+# ir para o último parágrafo, acelerar e ouvir até o fim
+- scrollUntilVisible:
+    element:
+      id: "paragraph-16"
+- tapOn:
+    id: "paragraph-16"
+- tapOn:
+    id: "player-speed"
+- tapOn:
+    id: "player-speed"
+- assertVisible: ".*1,5x"
+- tapOn:
+    id: "player-toggle"
+- extendedWaitUntil:
+    visible: "Capítulo ouvido"
+    timeout: 90000
+- assertVisible: "Conta como dia de prática."
+- takeScreenshot: flow-05-chapter-heard
+- tapOn:
+    id: "chapter-done-back"
+- extendedWaitUntil:
+    visible: "1 de 24 capítulos ouvidos · narrado por voz de IA"
+    timeout: 10000
+- takeScreenshot: flow-05-history-after
+- tapOn: "Progresso"
+- assertVisible:
+    id: "stat-chapters"
+    text: "1"
+- assertVisible: "capítulo"
+- takeScreenshot: flow-05-progress-chapters
