@@ -1,14 +1,11 @@
 /**
- * Narrates history chapters with Google Cloud Text-to-Speech.
+ * Narrates history chapters locally with Chatterbox Multilingual (MIT), run by
+ * scripts/narrate/local/synth.py in its own uv environment. Free and offline.
  *
- *   pnpm narrate --samples              render one paragraph with several pt-BR voices
+ *   pnpm narrate --samples              render one paragraph with a few voice settings
  *   pnpm narrate 01-india-antiga [...]  narrate chapters into assets/audiobook
- *   --allow-over                        go past the character ceiling
- *
- * Auth: Application Default Credentials (`gcloud auth application-default login`);
- * project from GOOGLE_CLOUD_PROJECT. No key file is read or written here.
+ *   --allow-over                        go past the character ceiling (time guard)
  */
-import { TextToSpeechClient } from '@google-cloud/text-to-speech';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -17,7 +14,15 @@ import { join, resolve } from 'node:path';
 import { assemble, charCount, pronounce, type Segment } from './assemble';
 import { pronunciation } from './pronunciation';
 
-type Voice = { languageCode: string; name: string; speakingRate: number; pitch: number };
+type Voice = {
+  engine: 'chatterbox';
+  language: string;
+  exaggeration: number;
+  cfgWeight: number;
+  temperature: number;
+  audioPrompt: string | null;
+  chosen: boolean;
+};
 type Paragraph = { text: string; quote?: { text: string }; startMs?: number };
 type ChapterFile = { id: string; paragraphs: Paragraph[]; durationMs?: number; audio?: string; [k: string]: unknown };
 
@@ -26,10 +31,10 @@ const HISTORY = join(ROOT, 'content', 'history');
 const ASSETS = join(ROOT, 'assets', 'audiobook');
 const CACHE = join(ROOT, '.narration-cache');
 const REGISTRY = join(ROOT, 'content', 'audio.ts');
-const SAMPLE_RATE = 48_000;
-const CEILING = 900_000;
-
-const client = new TextToSpeechClient(process.env.GOOGLE_CLOUD_PROJECT ? { projectId: process.env.GOOGLE_CLOUD_PROJECT } : {});
+const LOCAL = join(ROOT, 'scripts', 'narrate', 'local');
+const SAMPLE_RATE = 24_000; // Chatterbox output rate
+// Local synthesis costs time, not money: keep one run to about a part of the book.
+const CEILING = 120_000;
 
 function pcmFromWav(buf: Buffer): Int16Array {
   let offset = 12;
@@ -75,26 +80,34 @@ function normalize(pcm: Int16Array): Int16Array {
   return Int16Array.from(pcm, (s) => Math.max(-32768, Math.min(32767, Math.round(s * gain))));
 }
 
-async function synthesize(text: string, voice: Voice): Promise<Int16Array> {
+function cacheFile(text: string, voice: Voice): string {
   const spoken = pronounce(text, pronunciation);
-  const key = createHash('sha256').update(JSON.stringify({ spoken, voice })).digest('hex');
-  const file = join(CACHE, `${key}.wav`);
-  if (existsSync(file)) return pcmFromWav(readFileSync(file));
-  const isChirp = voice.name.includes('Chirp');
-  const [response] = await client.synthesizeSpeech({
-    input: { text: spoken },
-    voice: { languageCode: voice.languageCode, name: voice.name },
-    audioConfig: {
-      audioEncoding: 'LINEAR16',
-      sampleRateHertz: SAMPLE_RATE,
-      speakingRate: voice.speakingRate,
-      ...(isChirp ? {} : { pitch: voice.pitch }),
-    },
-  });
-  const audio = Buffer.from(response.audioContent as Uint8Array);
+  const settings = { ...voice, chosen: undefined };
+  const key = createHash('sha256').update(JSON.stringify({ spoken, settings })).digest('hex');
+  return join(CACHE, `${key}.wav`);
+}
+
+/** Synthesizes every text not cached yet in one model run, then returns PCM for all. */
+function synthesizeAll(texts: string[], voice: Voice): Int16Array[] {
   mkdirSync(CACHE, { recursive: true });
-  writeFileSync(file, audio);
-  return pcmFromWav(audio);
+  const missing = [...new Set(texts)].filter((t) => !existsSync(cacheFile(t, voice)));
+  if (missing.length > 0) {
+    const jobsFile = join(CACHE, 'jobs.json');
+    const jobs = missing.map((t) => ({ text: pronounce(t, pronunciation), out: cacheFile(t, voice) }));
+    writeFileSync(jobsFile, JSON.stringify({ voice, jobs }));
+    console.log(`synthesizing ${missing.length} paragraph(s) locally...`);
+    execFileSync('uv', ['run', '--project', LOCAL, 'python', join(LOCAL, 'synth.py'), jobsFile], {
+      stdio: 'inherit',
+      env: {
+        ...process.env,
+        HF_HOME: join(CACHE, 'hf'),
+        UV_CACHE_DIR: join(CACHE, 'uv'),
+        // Keep the Python environment inside the ignored cache (out of lint and type checks).
+        UV_PROJECT_ENVIRONMENT: join(CACHE, 'venv'),
+      },
+    });
+  }
+  return texts.map((t) => pcmFromWav(readFileSync(cacheFile(t, voice))));
 }
 
 function encode(pcm: Int16Array, target: string): void {
@@ -120,26 +133,27 @@ function register(key: string): void {
   writeFileSync(REGISTRY, updated);
 }
 
-async function samples(voice: Voice): Promise<void> {
-  const [list] = await client.listVoices({ languageCode: voice.languageCode });
-  const names = (list.voices ?? []).map((v) => v.name ?? '').filter(Boolean);
-  const pick = ['Chirp3-HD', 'Neural2', 'Studio', 'Wavenet']
-    .flatMap((family) => names.filter((n) => n.includes(family)).slice(0, 2))
-    .slice(0, 4);
+/** Same paragraph with a few expressiveness settings, to choose by ear. */
+function samples(voice: Voice): void {
   const chapter = JSON.parse(readFileSync(chapterPath('01-india-antiga'), 'utf8')) as ChapterFile;
   const text = chapter.paragraphs[0].text;
+  const variants: Record<string, Partial<Voice>> = {
+    'calma': { exaggeration: 0.35, cfgWeight: 0.4 },
+    'acolhedora': { exaggeration: 0.5, cfgWeight: 0.5 },
+    'expressiva': { exaggeration: 0.7, cfgWeight: 0.35 },
+  };
   const out = join(CACHE, 'samples');
   mkdirSync(out, { recursive: true });
-  for (const name of pick) {
-    const pcm = await synthesize(text, { ...voice, name });
-    const target = join(out, `${name}.m4a`);
+  for (const [name, change] of Object.entries(variants)) {
+    const [pcm] = synthesizeAll([text], { ...voice, ...change });
+    const target = join(out, `chatterbox-${name}.m4a`);
     encode(pcm, target);
     console.log(`sample: ${target}`);
   }
 }
 
-async function narrate(ids: string[], voice: Voice, allowOver: boolean): Promise<void> {
-  if (!voice.name) throw new Error('Choose a voice first: set "name" in scripts/narrate/voice.json');
+function narrate(ids: string[], voice: Voice, allowOver: boolean): void {
+  if (!voice.chosen) throw new Error('Choose the voice first (pnpm narrate --samples), then set "chosen": true in voice.json');
   const files = ids.map((id) => ({ id, path: chapterPath(id) }));
   const chapters = files.map((f) => JSON.parse(readFileSync(f.path, 'utf8')) as ChapterFile);
   const chars = charCount(chapters as never);
@@ -147,13 +161,15 @@ async function narrate(ids: string[], voice: Voice, allowOver: boolean): Promise
   if (chars > CEILING && !allowOver) throw new Error('Over the character ceiling; pass --allow-over to continue');
   mkdirSync(ASSETS, { recursive: true });
   for (const [i, chapter] of chapters.entries()) {
-    const segments: Segment[] = [];
+    const plan: { text: string; kind: Segment['kind'] }[] = [];
     const firstSegment: number[] = [];
     for (const p of chapter.paragraphs) {
-      firstSegment.push(segments.length);
-      segments.push({ pcm: await synthesize(p.text, voice), kind: 'paragraph' });
-      if (p.quote) segments.push({ pcm: await synthesize(p.quote.text, voice), kind: 'quote' });
+      firstSegment.push(plan.length);
+      plan.push({ text: p.text, kind: 'paragraph' });
+      if (p.quote) plan.push({ text: p.quote.text, kind: 'quote' });
     }
+    const pcms = synthesizeAll(plan.map((x) => x.text), voice);
+    const segments: Segment[] = plan.map((x, j) => ({ pcm: pcms[j], kind: x.kind }));
     const { pcm, startsMs, durationMs } = assemble(segments, SAMPLE_RATE);
     const key = `history-${chapter.id.slice(0, 2)}`;
     encode(pcm, join(ASSETS, `${key}.m4a`));
@@ -166,7 +182,7 @@ async function narrate(ids: string[], voice: Voice, allowOver: boolean): Promise
   }
 }
 
-async function main(): Promise<void> {
+function main(): void {
   const args = process.argv.slice(2);
   const voice = JSON.parse(readFileSync(join(__dirname, 'voice.json'), 'utf8')) as Voice;
   if (args.includes('--samples')) return samples(voice);
@@ -175,7 +191,9 @@ async function main(): Promise<void> {
   return narrate(ids, voice, args.includes('--allow-over'));
 }
 
-main().catch((e: unknown) => {
+try {
+  main();
+} catch (e: unknown) {
   console.error(e instanceof Error ? e.message : e);
   process.exit(1);
-});
+}

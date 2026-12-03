@@ -1,6 +1,9 @@
 {
-  "languageCode": "pt-BR",
-  "name": "",
-  "speakingRate": 0.95,
-  "pitch": 0
+  "engine": "chatterbox",
+  "language": "pt",
+  "exaggeration": 0.5,
+  "cfgWeight": 0.5,
+  "temperature": 0.8,
+  "audioPrompt": null,
+  "chosen": false
 }
