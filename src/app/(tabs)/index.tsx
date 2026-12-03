@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useIsFocused } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, type ScrollViewInstance, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import type { LessonStatus, PracticeSummary } from '@/modules/progress/api';
@@ -32,8 +32,10 @@ const ORB = 176;
 export default function PathScreen() {
   const { content, progress } = useServices();
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, height: windowHeight } = useWindowDimensions();
   const focused = useIsFocused();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const [trailTop, setTrailTop] = useState<number | null>(null);
   const unit = content.listUnits()[0];
   const lessons = content.listLessons(unit.id);
   const [statuses, setStatuses] = useState<Record<string, LessonStatus> | null>(null);
@@ -53,6 +55,15 @@ export default function PathScreen() {
     }, [progress, lessons]),
   );
 
+  // Bring the current lesson into view (it can sit below the fold after a few lessons).
+  const currentY = statuses ? layoutTrail(lessons, statuses, width).rows.find((r) => r.current)?.y : undefined;
+  useEffect(() => {
+    if (!focused || trailTop === null || currentY === undefined) return;
+    const y = Math.max(0, trailTop + currentY - windowHeight * 0.38);
+    const id = setTimeout(() => scrollRef.current?.scrollTo({ y, animated: true }), 450);
+    return () => clearTimeout(id);
+  }, [focused, trailTop, currentY, windowHeight]);
+
   if (!statuses || !summary) return <Screen edges={['top']} />;
 
   const { rows, height: trailHeight, path: d, length, currentId } = layoutTrail(lessons, statuses, width);
@@ -60,7 +71,7 @@ export default function PathScreen() {
 
   return (
     <Screen edges={['top']}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 }} testID="path-screen">
+      <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 120 }} testID="path-screen">
         <FocusIn focused={focused}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 8 }}>
             <Txt variant="title" style={{ fontSize: 26 }}>
@@ -89,7 +100,7 @@ export default function PathScreen() {
           </Card>
         )}
 
-        <View style={{ height: trailHeight, marginTop: 12 }}>
+        <View style={{ height: trailHeight, marginTop: 12 }} onLayout={(e) => setTrailTop(e.nativeEvent.layout.y)}>
           <Svg width={width} height={trailHeight} style={{ position: 'absolute' }}>
             <Path d={d} stroke={colors.trail} strokeWidth={3} strokeLinecap="round" strokeDasharray="1 9" fill="none" />
             <DrawOnPath d={d} length={length} cover={colors.bg} focused={focused} />

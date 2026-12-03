@@ -68,7 +68,7 @@ export default function MeditationRunning() {
             Que bom que você sentou
           </Txt>
           <Txt variant="quote" color="muted" center style={{ fontSize: 18, marginTop: 4 }}>
-            {counted === false ? 'Cada minuto conta. Volte quando quiser.' : `${clock(snap.elapsedSeconds)} de prática hoje.`}
+            {counted === false ? 'Cada minuto conta. Volte quando quiser.' : `${clock(snap.elapsedSeconds)} de prática nesta sessão.`}
           </Txt>
         </View>
         <View style={{ paddingHorizontal: 24, paddingBottom: 16 }}>
