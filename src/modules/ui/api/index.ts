@@ -31,12 +31,15 @@ export {
   useSoftPress,
 } from '@/modules/ui/impl/motion';
 export {
+  BookIcon,
   CheckIcon,
   CloseIcon,
   FlameIcon,
   LockIcon,
   LotusIcon,
   MeditateIcon,
+  PauseIcon,
+  PlayIcon,
   SmallLockIcon,
   SproutIcon,
   TrailIcon,

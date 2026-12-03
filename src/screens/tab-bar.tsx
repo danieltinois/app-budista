@@ -2,10 +2,10 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { Breathe, feel, fonts, MeditateIcon, SlidingPill, SproutIcon, TrailIcon, Txt, useTheme } from '@/modules/ui/api';
+import { BookIcon, Breathe, feel, fonts, MeditateIcon, SlidingPill, SproutIcon, TrailIcon, Txt, useTheme } from '@/modules/ui/api';
 
-const icons = { index: TrailIcon, meditar: MeditateIcon, progresso: SproutIcon } as const;
-const labels = { index: 'Trilha', meditar: 'Meditar', progresso: 'Progresso' } as const;
+const icons = { index: TrailIcon, historia: BookIcon, meditar: MeditateIcon, progresso: SproutIcon } as const;
+const labels = { index: 'Trilha', historia: 'História', meditar: 'Meditar', progresso: 'Progresso' } as const;
 
 type Slot = { x: number; width: number };
 
@@ -23,7 +23,7 @@ export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
           backgroundColor: colors.surface,
           borderRadius: 28,
           paddingVertical: 10,
-          paddingHorizontal: 18,
+          paddingHorizontal: 12,
           shadowColor: colors.lockedDeep,
           shadowOffset: { width: 0, height: 4 },
           shadowOpacity: 0.6,
@@ -51,7 +51,7 @@ export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
                 if (!on) feel.tap();
                 navigateToTab(route.key);
               }}
-              style={{ alignItems: 'center', gap: 3, paddingVertical: 6, paddingHorizontal: 14, borderRadius: 18 }}
+              style={{ alignItems: 'center', gap: 3, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 18 }}
             >
               <Breathe active={on}>
                 <Icon size={24} color={color} />
