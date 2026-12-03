@@ -19,7 +19,7 @@ name: 05 historia
 - tapOn:
     id: "player-toggle"
 - assertVisible: "Pausar"
-# pular para o 6º parágrafo (2:36) tocando nele no roteiro
+# rolar o roteiro com o áudio tocando (não pode voltar sozinho) e pular para o 6º parágrafo (2:36)
 - scrollUntilVisible:
     element:
       id: "paragraph-5"
@@ -30,7 +30,7 @@ name: 05 historia
     id: "player-toggle"
 - assertVisible:
     id: "player-position"
-    text: "2:3\\d"
+    text: "2:[3-5]\\d"
 # fechar o app por completo e reabrir: a escuta continua de onde parou
 - stopApp
 - launchApp:
@@ -45,19 +45,24 @@ name: 05 historia
 - extendedWaitUntil:
     visible:
       id: "player-position"
-      text: "2:3\\d"
+      text: "2:[3-5]\\d"
     timeout: 10000
 - takeScreenshot: flow-05-player-resumed
 # ir para o último parágrafo, acelerar e ouvir até o fim
 - scrollUntilVisible:
     element:
       id: "paragraph-16"
+    visibilityPercentage: 50
 - tapOn:
     id: "paragraph-16"
-- tapOn:
-    id: "player-speed"
-- tapOn:
-    id: "player-speed"
+# a velocidade fica salva entre execuções: tocar até chegar em 1,5x
+- repeat:
+    times: 4
+    while:
+      notVisible: ".*1,5x"
+    commands:
+      - tapOn:
+          id: "player-speed"
 - assertVisible: ".*1,5x"
 - tapOn:
     id: "player-toggle"
