@@ -16,6 +16,8 @@ export {
   SourceLine,
   Txt,
 } from '@/modules/ui/impl/components';
+export { feel } from '@/modules/ui/impl/feel';
+export { AnimatedView, BloomingLotus, EnterSoftly, GlowIn, SheetIn, useSoftPress } from '@/modules/ui/impl/motion';
 export {
   CheckIcon,
   CloseIcon,

@@ -12,6 +12,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { feel } from './feel';
+import { AnimatedView, useSlidingProgress, useSoftPress } from './motion';
 import { useTheme } from './theme';
 import { type ColorName, fonts, radius } from './tokens';
 
@@ -76,11 +78,19 @@ export function Screen({ children, style, edges }: { children?: ReactNode; style
 
 type ButtonKind = 'primary' | 'secondary' | 'ghost';
 
+/** Layout keys that must live on the animated wrapper, not on the pressable. */
+function outerLayout(style: StyleProp<ViewStyle>): ViewStyle {
+  const flat = StyleSheet.flatten(style) ?? {};
+  const { flex, flexGrow, flexShrink, alignSelf, width } = flat;
+  return { flex, flexGrow, flexShrink, alignSelf, width };
+}
+
 export function Button({
   label,
   onPress,
   kind = 'primary',
   disabled,
+  quiet,
   testID,
   style,
 }: {
@@ -88,38 +98,48 @@ export function Button({
   onPress: () => void;
   kind?: ButtonKind;
   disabled?: boolean;
+  /** Skip the tap cue (when the action plays its own sound, e.g. "Verificar"). */
+  quiet?: boolean;
   testID?: string;
   style?: StyleProp<ViewStyle>;
 }) {
   const { colors } = useTheme();
+  const soft = useSoftPress();
   const primary = kind === 'primary';
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled: !!disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        primary && {
-          backgroundColor: colors.accent,
-          shadowColor: colors.accentDeep,
-          shadowOffset: { width: 0, height: pressed ? 1 : 3 },
-          shadowOpacity: 1,
-          shadowRadius: 0,
-          transform: [{ translateY: pressed ? 2 : 0 }],
-        },
-        kind === 'secondary' && { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.line },
-        disabled && { opacity: 0.45 },
-        style,
-      ]}
-    >
-      <Txt variant="bodyStrong" color={primary ? 'onAccent' : kind === 'secondary' ? 'ink' : 'muted'} style={styles.buttonLabel}>
-        {label}
-      </Txt>
-    </Pressable>
+    <AnimatedView style={[outerLayout(style), soft.style]}>
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ disabled: !!disabled }}
+        disabled={disabled}
+        onPressIn={soft.onPressIn}
+        onPressOut={soft.onPressOut}
+        onPress={() => {
+          if (!quiet) feel.tap();
+          onPress();
+        }}
+        style={({ pressed }) => [
+          styles.button,
+          primary && {
+            backgroundColor: colors.accent,
+            shadowColor: colors.accentDeep,
+            shadowOffset: { width: 0, height: pressed ? 1 : 3 },
+            shadowOpacity: 1,
+            shadowRadius: 0,
+            transform: [{ translateY: pressed ? 2 : 0 }],
+          },
+          kind === 'secondary' && { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors.line },
+          disabled && { opacity: 0.45 },
+          style,
+        ]}
+      >
+        <Txt variant="bodyStrong" color={primary ? 'onAccent' : kind === 'secondary' ? 'ink' : 'muted'} style={styles.buttonLabel}>
+          {label}
+        </Txt>
+      </Pressable>
+    </AnimatedView>
   );
 }
 
@@ -219,6 +239,7 @@ export function Chip({
   style?: StyleProp<ViewStyle>;
 }) {
   const { colors } = useTheme();
+  const soft = useSoftPress();
   const look = {
     default: { bg: colors.surface, border: colors.line, shadow: colors.lockedDeep, text: colors.ink, width: 1.5 },
     selected: { bg: colors.honeyTint, border: colors.honey, shadow: colors.honey, text: colors.ink, width: 2 },
@@ -227,48 +248,58 @@ export function Chip({
     wrong: { bg: colors.honeyTint, border: colors.honey, shadow: colors.honey, text: colors.ink, width: 2 },
   }[state];
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: state === 'selected' || state === 'paired' }}
-      onPress={onPress}
-      style={[
-        styles.chip,
-        round && { borderRadius: radius.pill, minHeight: 0, paddingVertical: 11 },
-        {
-          backgroundColor: look.bg,
-          borderColor: look.border,
-          borderWidth: look.width,
-          shadowColor: look.shadow,
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 1,
-          shadowRadius: 0,
-        },
-        style,
-      ]}
-    >
-      <Text
-        style={{
-          fontFamily: pali ? fonts.serifItalic : fonts.sansBold,
-          fontSize: pali ? 18 : 15,
-          lineHeight: 20,
-          color: look.text,
-          textAlign: 'center',
-        }}
+    <AnimatedView style={[outerLayout(style), soft.style]}>
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ selected: state === 'selected' || state === 'paired' }}
+        onPressIn={soft.onPressIn}
+        onPressOut={soft.onPressOut}
+        onPress={
+          onPress &&
+          (() => {
+            feel.tap();
+            onPress();
+          })
+        }
+        style={[
+          styles.chip,
+          round && { borderRadius: radius.pill, minHeight: 0, paddingVertical: 11 },
+          {
+            backgroundColor: look.bg,
+            borderColor: look.border,
+            borderWidth: look.width,
+            shadowColor: look.shadow,
+            shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 1,
+            shadowRadius: 0,
+          },
+          style,
+        ]}
       >
-        {label}
-      </Text>
-    </Pressable>
+        <Text
+          style={{
+            fontFamily: pali ? fonts.serifItalic : fonts.sansBold,
+            fontSize: pali ? 18 : 15,
+            lineHeight: 20,
+            color: look.text,
+            textAlign: 'center',
+          }}
+        >
+          {label}
+        </Text>
+      </Pressable>
+    </AnimatedView>
   );
 }
 
 export function ProgressBar({ value, testID }: { value: number; testID?: string }) {
   const { colors } = useTheme();
-  const pct = `${Math.round(Math.max(0, Math.min(1, value)) * 100)}%` as const;
+  const fill = useSlidingProgress(value);
   return (
     <View testID={testID} style={{ flex: 1, height: 10, borderRadius: 5, backgroundColor: colors.locked, overflow: 'hidden' }}>
-      <View style={{ width: pct, height: 10, borderRadius: 5, backgroundColor: colors.accent }} />
+      <AnimatedView style={[{ height: 10, borderRadius: 5, backgroundColor: colors.accent }, fill]} />
     </View>
   );
 }
