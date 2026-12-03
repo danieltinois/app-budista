@@ -133,14 +133,18 @@ function register(key: string): void {
   writeFileSync(REGISTRY, updated);
 }
 
-/** Same paragraph with a few expressiveness settings, to choose by ear. */
+/** Same paragraph with a few reference voices and settings, to choose by ear. */
 function samples(voice: Voice): void {
   const chapter = JSON.parse(readFileSync(chapterPath('01-india-antiga'), 'utf8')) as ChapterFile;
   const text = chapter.paragraphs[0].text;
+  // Synthetic pt-BR male references (Kokoro, Apache 2.0): Brazilian accent, no real person cloned.
+  const alex = 'scripts/narrate/voices/kokoro-pm_alex.wav';
+  const santa = 'scripts/narrate/voices/kokoro-pm_santa.wav';
   const variants: Record<string, Partial<Voice>> = {
-    'calma': { exaggeration: 0.35, cfgWeight: 0.4 },
-    'acolhedora': { exaggeration: 0.5, cfgWeight: 0.5 },
-    'expressiva': { exaggeration: 0.7, cfgWeight: 0.35 },
+    'alex-serena': { audioPrompt: alex, exaggeration: 0.5, cfgWeight: 0.3 },
+    'alex-viva': { audioPrompt: alex, exaggeration: 0.6, cfgWeight: 0.4 },
+    'santa-serena': { audioPrompt: santa, exaggeration: 0.5, cfgWeight: 0.3 },
+    'santa-viva': { audioPrompt: santa, exaggeration: 0.6, cfgWeight: 0.4 },
   };
   const out = join(CACHE, 'samples');
   mkdirSync(out, { recursive: true });

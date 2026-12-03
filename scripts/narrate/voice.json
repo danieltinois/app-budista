@@ -1,9 +1,9 @@
 {
   "engine": "chatterbox",
   "language": "pt",
-  "exaggeration": 0.7,
-  "cfgWeight": 0.35,
+  "exaggeration": 0.5,
+  "cfgWeight": 0.3,
   "temperature": 0.8,
-  "audioPrompt": null,
+  "audioPrompt": "scripts/narrate/voices/kokoro-pm_alex.wav",
   "chosen": true
 }
