@@ -19,18 +19,18 @@ type Gradable<E> = {
   feedback: Feedback | null;
   onAnswer: (answer: Answer) => void;
   onNext: () => void;
-  translationNote?: string;
+  reviewPending?: boolean;
 };
 
 function Body({ children }: { children: React.ReactNode }) {
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 26, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 26, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
       <EnterSoftly style={{ gap: 16 }}>{children}</EnterSoftly>
     </ScrollView>
   );
 }
 
-export function ReadingStep({ exercise, onNext, translationNote }: { exercise: ReadingExercise; onNext: () => void; translationNote?: string }) {
+export function ReadingStep({ exercise, onNext, reviewPending }: { exercise: ReadingExercise; onNext: () => void; reviewPending?: boolean }) {
   return (
     <>
       <Body>
@@ -38,7 +38,7 @@ export function ReadingStep({ exercise, onNext, translationNote }: { exercise: R
           {exercise.title}
         </Txt>
         <Txt variant="body">{exercise.body}</Txt>
-        {exercise.quote && <QuoteCard quote={exercise.quote} size="small" note={translationNote ? 'Tradução para o português feita por IA, revisão pendente' : undefined} />}
+        {exercise.quote && <QuoteCard quote={exercise.quote} size="small" reviewPending={reviewPending} />}
       </Body>
       <Footer>
         <Button label="Continuar" onPress={onNext} testID="reading-continue" />
@@ -95,7 +95,7 @@ function OptionRow({ label, state, onPress, disabled }: { label: string; state: 
   );
 }
 
-export function ChoiceStep({ exercise, feedback, onAnswer, onNext }: Gradable<MultipleChoiceExercise>) {
+export function ChoiceStep({ exercise, feedback, onAnswer, onNext, reviewPending }: Gradable<MultipleChoiceExercise>) {
   const options = useMemo(() => shuffled(exercise.options, exercise.id), [exercise]);
   const [chosen, setChosen] = useState<string | null>(null);
   const right = exercise.options[exercise.answerIndex];
@@ -105,7 +105,7 @@ export function ChoiceStep({ exercise, feedback, onAnswer, onNext }: Gradable<Mu
         {exercise.quote && (
           <>
             <SectionLabel>Leia com calma</SectionLabel>
-            <QuoteCard quote={exercise.quote} />
+            <QuoteCard quote={exercise.quote} reviewPending={reviewPending} />
           </>
         )}
         <Txt variant="heading" style={{ fontSize: 19, lineHeight: 25, marginTop: 6 }} testID="exercise-prompt">
@@ -176,6 +176,12 @@ export function MatchStep({ exercise, feedback, onAnswer, onNext }: Gradable<Mat
     if (feedback) return owner && rightMeaning[owner] === m ? 'correct' : 'wrong';
     return paired.has(m) ? 'paired' : 'default';
   };
+  // Each pair gets a number shown on both pieces, so it is clear what goes with what.
+  const pairNumber: Record<string, number> = {};
+  terms.filter((t) => pairs[t]).forEach((t, i) => {
+    pairNumber[t] = i + 1;
+    pairNumber[pairs[t]] = i + 1;
+  });
   const complete = Object.keys(pairs).length === exercise.pairs.length;
   return (
     <>
@@ -188,12 +194,12 @@ export function MatchStep({ exercise, feedback, onAnswer, onNext }: Gradable<Mat
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <View style={{ flex: 1, gap: 10 }}>
             {terms.map((t) => (
-              <Chip key={t} label={t} pali state={termState(t)} onPress={() => tapTerm(t)} testID={`term-${t}`} />
+              <Chip key={t} label={t} pali badge={pairNumber[t]} state={termState(t)} onPress={() => tapTerm(t)} testID={`term-${t}`} />
             ))}
           </View>
           <View style={{ flex: 1, gap: 10 }}>
             {meanings.map((m) => (
-              <Chip key={m} label={m} state={meaningState(m)} onPress={() => tapMeaning(m)} testID={`meaning-${m}`} />
+              <Chip key={m} label={m} badge={pairNumber[m]} state={meaningState(m)} onPress={() => tapMeaning(m)} testID={`meaning-${m}`} />
             ))}
           </View>
         </View>
@@ -320,7 +326,9 @@ export function ReflectionStep({ exercise, onSave }: { exercise: ReflectionExerc
         />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <SmallLockIcon color={colors.faint} />
-          <Txt variant="caption">{exercise.hint ?? 'Fica só no seu diário, neste aparelho.'}</Txt>
+          <Txt variant="caption" style={{ flex: 1 }}>
+            {exercise.hint ?? 'Fica só no seu diário, neste aparelho.'}
+          </Txt>
         </View>
       </Body>
       <Footer>

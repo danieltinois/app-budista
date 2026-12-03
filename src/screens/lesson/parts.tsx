@@ -23,16 +23,21 @@ export function LessonHeader({ progress, label, onClose }: { progress: number; l
   );
 }
 
-export function QuoteCard({ quote, size = 'large', note }: { quote: Quote; size?: 'large' | 'small'; note?: string }) {
+const aiNote = 'Tradução para o português feita por IA, revisão pendente';
+
+/** Canonical passage with its source; AI translations awaiting review say so. */
+export function QuoteCard({ quote, size = 'large', reviewPending }: { quote: Quote; size?: 'large' | 'small'; reviewPending?: boolean }) {
+  // Dialogues already carry their own quotation marks.
+  const text = quote.text.startsWith('“') ? quote.text : `“${quote.text}”`;
   return (
     <Card tone="quote" style={{ gap: 12, padding: 20 }}>
       <Txt variant="quote" style={size === 'large' ? { fontSize: 24, lineHeight: 31 } : { fontSize: 19, lineHeight: 26 }} testID="quote-text">
-        {`“${quote.text}”`}
+        {text}
       </Txt>
       <SourceLine reference={quote.source.ref} detail={`${quote.source.translator} · CC0`} />
-      {note ? (
-        <Txt variant="caption" color="faint" style={{ fontSize: 12 }}>
-          {note}
+      {reviewPending ? (
+        <Txt variant="caption" color="faint" style={{ fontSize: 12 }} testID="quote-ai-note">
+          {aiNote}
         </Txt>
       ) : null}
     </Card>

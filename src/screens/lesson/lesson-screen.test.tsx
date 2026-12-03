@@ -53,5 +53,7 @@ describe('lesson screen', () => {
     expect(screen.getByTestId('feedback-answer')).toHaveTextContent('A resposta é: Não conseguir o que se deseja');
     await fireEvent.press(screen.getByTestId('feedback-continue'));
     expect(screen.getByTestId('lesson-step')).toHaveTextContent('4 de 6');
+    // Every canonical quote of an AI translation says the review is pending (CLAUDE.md).
+    expect(screen.getByTestId('quote-ai-note')).toHaveTextContent('Tradução para o português feita por IA, revisão pendente');
   });
 });

@@ -227,6 +227,7 @@ export function Chip({
   onPress,
   pali,
   round,
+  badge,
   testID,
   style,
 }: {
@@ -235,6 +236,8 @@ export function Chip({
   onPress?: () => void;
   pali?: boolean;
   round?: boolean;
+  /** Small number in the corner (e.g. which pair a piece belongs to). */
+  badge?: number;
   testID?: string;
   style?: StyleProp<ViewStyle>;
 }) {
@@ -289,6 +292,24 @@ export function Chip({
         >
           {label}
         </Text>
+        {badge ? (
+          <View
+            testID={testID ? `${testID}-badge` : undefined}
+            style={{
+              position: 'absolute',
+              top: -8,
+              left: -8,
+              width: 22,
+              height: 22,
+              borderRadius: 11,
+              backgroundColor: colors.accent,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text style={{ fontFamily: fonts.sansBlack, fontSize: 12, color: colors.onAccent }}>{String(badge)}</Text>
+          </View>
+        ) : null}
       </Pressable>
     </AnimatedView>
   );

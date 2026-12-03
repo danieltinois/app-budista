@@ -53,12 +53,13 @@ export default function LessonScreen() {
   }
 
   const { exercise, index, total, feedback } = step;
-  const common = { feedback, onAnswer: answer, onNext: next };
+  const reviewPending = run.lesson.review === 'pending';
+  const common = { feedback, onAnswer: answer, onNext: next, reviewPending };
   return (
     <Screen edges={['top']}>
       <LessonHeader progress={(index + (feedback ? 1 : 0)) / (total + 1)} label={`${index + 1} de ${total}`} onClose={close} />
       {exercise.type === 'reading' && (
-        <ReadingStep key={exercise.id} exercise={exercise} onNext={next} translationNote={run.lesson.review === 'pending' ? run.lesson.translationNote : undefined} />
+        <ReadingStep key={exercise.id} exercise={exercise} onNext={next} reviewPending={reviewPending} />
       )}
       {exercise.type === 'multiple-choice' && <ChoiceStep key={exercise.id} exercise={exercise} {...common} />}
       {exercise.type === 'match' && <MatchStep key={exercise.id} exercise={exercise} {...common} />}
