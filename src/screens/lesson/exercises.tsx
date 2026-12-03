@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { KeyboardAvoidingView, Pressable, ScrollView, type ScrollViewInstance, TextInput, View } from 'react-native';
 
 import type {
   MatchExercise,
@@ -22,9 +22,14 @@ type Gradable<E> = {
   reviewPending?: boolean;
 };
 
-function Body({ children }: { children: React.ReactNode }) {
+function Body({ children, followKey }: { children: React.ReactNode; followKey?: number }) {
+  const ref = useRef<ScrollViewInstance>(null);
+  // When content grows at the bottom (e.g. ordering), keep the newest part in view.
+  useEffect(() => {
+    if (followKey) ref.current?.scrollToEnd({ animated: true });
+  }, [followKey]);
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 26, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
+    <ScrollView ref={ref} contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 26, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
       <EnterSoftly style={{ gap: 16 }}>{children}</EnterSoftly>
     </ScrollView>
   );
@@ -222,7 +227,7 @@ export function OrderStep({ exercise, feedback, onAnswer, onNext }: Gradable<Ord
   const remaining = pool.filter((i) => !chosen.includes(i));
   return (
     <>
-      <Body>
+      <Body followKey={chosen.length}>
         <SectionLabel>Ordene</SectionLabel>
         <Txt variant="heading" testID="exercise-prompt">
           {exercise.prompt}
