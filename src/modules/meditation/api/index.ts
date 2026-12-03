@@ -33,11 +33,16 @@ export type FinishedSession = {
   sound: BackgroundSound;
 };
 
-/** Plays the bells and the background loop. Implemented on top of expo-audio. */
+/**
+ * Plays the bells and the background loop. Implemented on top of expo-audio.
+ * Bells and loops play even on silent mode, but only between the first bell
+ * and endSession(); outside a session the app follows the silent switch.
+ */
 export interface MeditationAudio {
   playBell(): void;
   startBackground(sound: BackgroundSound): void;
   stopBackground(): void;
+  endSession(): void;
 }
 
 export interface MeditationService {

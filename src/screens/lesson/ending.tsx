@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import type { Practice } from '@/modules/content/api';
-import { Button, Card, fonts, LotusIcon, Orb, Pill, Txt, useTheme } from '@/modules/ui/api';
+import { BloomingLotus, Button, Card, feel, fonts, LotusIcon, Orb, Pill, Txt, useTheme } from '@/modules/ui/api';
 import { useServices } from '@/services/provider';
 import { clock } from '@/screens/copy';
 
@@ -34,7 +34,10 @@ export function PracticeStep({ practice, onFinish }: { practice: Practice; onFin
         onFinishRef.current(practice.durationSeconds);
       }
     }, 250);
-    return () => clearInterval(id);
+    return () => {
+      clearInterval(id);
+      audio.endSession();
+    };
   }, [timer, audio, practice]);
 
   const perStep = practice.durationSeconds / practice.steps.length;
@@ -91,6 +94,9 @@ export function DoneStep({ nextLessonId, onBack }: { nextLessonId: string | null
   const { colors } = useTheme();
   const [stats, setStats] = useState<{ days: number; lessons: number } | null>(null);
   useEffect(() => {
+    feel.complete();
+  }, []);
+  useEffect(() => {
     Promise.all([progress.getPracticeSummary(), progress.getCompletedLessonIds()]).then(([s, ids]) =>
       setStats({ days: s.totalDays, lessons: ids.length }),
     );
@@ -100,7 +106,7 @@ export function DoneStep({ nextLessonId, onBack }: { nextLessonId: string | null
     <>
       <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 28, paddingTop: 56 }} testID="lesson-done">
         <Orb size={200} core={100} breathing>
-          <LotusIcon size={50} color={colors.onNode} />
+          <BloomingLotus size={54} color={colors.onNode} testID="done-lotus" />
         </Orb>
         <Txt variant="display" center style={{ marginTop: 24 }}>
           Lição concluída

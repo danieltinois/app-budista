@@ -46,7 +46,7 @@ export default function MeditationRunning() {
     }, 250);
     return () => {
       clearInterval(id);
-      audio.stopBackground();
+      audio.endSession();
     };
   }, [timer, audio, meditation, minutes, sound]);
 

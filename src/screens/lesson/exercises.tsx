@@ -9,7 +9,7 @@ import type {
   ReflectionExercise,
 } from '@/modules/content/api';
 import type { Answer, Feedback } from '@/modules/lesson-engine/api';
-import { Button, Chip, type ChipState, fonts, SmallLockIcon, Txt, useTheme } from '@/modules/ui/api';
+import { AnimatedView, Button, Chip, type ChipState, EnterSoftly, feel, fonts, SmallLockIcon, Txt, useSoftPress, useTheme } from '@/modules/ui/api';
 import { shuffled } from '@/screens/copy';
 
 import { FeedbackSheet, Footer, QuoteCard, SectionLabel } from './parts';
@@ -24,8 +24,8 @@ type Gradable<E> = {
 
 function Body({ children }: { children: React.ReactNode }) {
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 26, paddingBottom: 24, gap: 16 }} keyboardShouldPersistTaps="handled">
-      {children}
+    <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 26, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+      <EnterSoftly style={{ gap: 16 }}>{children}</EnterSoftly>
     </ScrollView>
   );
 }
@@ -49,6 +49,7 @@ export function ReadingStep({ exercise, onNext, translationNote }: { exercise: R
 
 function OptionRow({ label, state, onPress, disabled }: { label: string; state: 'default' | 'selected' | 'correct' | 'wrong'; onPress: () => void; disabled: boolean }) {
   const { colors } = useTheme();
+  const soft = useSoftPress();
   const look = {
     default: { bg: colors.surface, border: colors.line, shadow: colors.lockedDeep, radio: colors.faint, text: colors.ink, w: 1.5 },
     selected: { bg: colors.glow1, border: colors.accent, shadow: colors.accentDeep, radio: colors.accent, text: colors.accentDeep, w: 2 },
@@ -57,33 +58,40 @@ function OptionRow({ label, state, onPress, disabled }: { label: string; state: 
   }[state];
   const filled = state !== 'default';
   return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: state === 'selected', disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        paddingVertical: 15,
-        paddingHorizontal: 16,
-        borderRadius: 18,
-        backgroundColor: look.bg,
-        borderColor: look.border,
-        borderWidth: look.w,
-        shadowColor: look.shadow,
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 1,
-        shadowRadius: 0,
-      }}
-    >
-      <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: filled ? 6 : 1.5, borderColor: look.radio }} />
-      <Txt variant="bodyStrong" style={{ flex: 1, color: look.text, fontFamily: filled ? fonts.sansExtraBold : fonts.sansBold }}>
-        {label}
-      </Txt>
-    </Pressable>
+    <AnimatedView style={soft.style}>
+      <Pressable
+        accessibilityRole="radio"
+        accessibilityLabel={label}
+        accessibilityState={{ selected: state === 'selected', disabled }}
+        disabled={disabled}
+        onPressIn={soft.onPressIn}
+        onPressOut={soft.onPressOut}
+        onPress={() => {
+          feel.tap();
+          onPress();
+        }}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          paddingVertical: 15,
+          paddingHorizontal: 16,
+          borderRadius: 18,
+          backgroundColor: look.bg,
+          borderColor: look.border,
+          borderWidth: look.w,
+          shadowColor: look.shadow,
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 1,
+          shadowRadius: 0,
+        }}
+      >
+        <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: filled ? 6 : 1.5, borderColor: look.radio }} />
+        <Txt variant="bodyStrong" style={{ flex: 1, color: look.text, fontFamily: filled ? fonts.sansExtraBold : fonts.sansBold }}>
+          {label}
+        </Txt>
+      </Pressable>
+    </AnimatedView>
   );
 }
 
@@ -115,7 +123,7 @@ export function ChoiceStep({ exercise, feedback, onAnswer, onNext }: Gradable<Mu
         <FeedbackSheet feedback={feedback} onContinue={onNext} />
       ) : (
         <Footer>
-          <Button label="Verificar" disabled={!chosen} onPress={() => chosen && onAnswer({ type: 'multiple-choice', option: chosen })} testID="check" />
+          <Button label="Verificar" quiet disabled={!chosen} onPress={() => chosen && onAnswer({ type: 'multiple-choice', option: chosen })} testID="check" />
         </Footer>
       )}
     </>
@@ -194,7 +202,7 @@ export function MatchStep({ exercise, feedback, onAnswer, onNext }: Gradable<Mat
         <FeedbackSheet feedback={feedback} onContinue={onNext} />
       ) : (
         <Footer>
-          <Button label="Verificar" disabled={!complete} onPress={() => onAnswer({ type: 'match', pairs })} testID="check" />
+          <Button label="Verificar" quiet disabled={!complete} onPress={() => onAnswer({ type: 'match', pairs })} testID="check" />
         </Footer>
       )}
     </>
@@ -222,7 +230,10 @@ export function OrderStep({ exercise, feedback, onAnswer, onNext }: Gradable<Ord
                 accessibilityRole="button"
                 accessibilityLabel={`${i + 1}. ${item}`}
                 disabled={!!feedback}
-                onPress={() => setChosen(chosen.filter((c) => c !== item))}
+                onPress={() => {
+                  feel.tap();
+                  setChosen(chosen.filter((c) => c !== item));
+                }}
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
@@ -268,7 +279,7 @@ export function OrderStep({ exercise, feedback, onAnswer, onNext }: Gradable<Ord
         <FeedbackSheet feedback={feedback} onContinue={onNext} />
       ) : (
         <Footer>
-          <Button label="Verificar" disabled={remaining.length > 0} onPress={() => onAnswer({ type: 'order', items: chosen })} testID="check" />
+          <Button label="Verificar" quiet disabled={remaining.length > 0} onPress={() => onAnswer({ type: 'order', items: chosen })} testID="check" />
         </Footer>
       )}
     </>

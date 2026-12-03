@@ -7,14 +7,26 @@ const loops: Record<Exclude<BackgroundSound, 'silence'>, number> = {
   fire: require('../../../../assets/sounds/fire.m4a'),
 };
 
-/** expo-audio implementation. Sounds play even with the iPhone on silent mode. */
+function sessionMode(active: boolean): void {
+  setAudioModeAsync({ playsInSilentMode: active, interruptionMode: 'mixWithOthers', shouldPlayInBackground: active }).catch(
+    () => undefined,
+  );
+}
+
+/** expo-audio implementation. Silent-mode playback is on only during a session. */
 export function createMeditationAudio(): MeditationAudio {
   let bell: AudioPlayer | null = null;
   let background: AudioPlayer | null = null;
-  void setAudioModeAsync({ playsInSilentMode: true, interruptionMode: 'mixWithOthers', shouldPlayInBackground: true });
+  let session = 0;
+  sessionMode(false);
+  const begin = () => {
+    session += 1;
+    sessionMode(true);
+  };
 
   return {
     playBell() {
+      begin();
       bell ??= createAudioPlayer(require('../../../../assets/sounds/bell.m4a'));
       void bell.seekTo(0).then(() => bell?.play());
     },
@@ -22,6 +34,7 @@ export function createMeditationAudio(): MeditationAudio {
       background?.remove();
       background = null;
       if (sound === 'silence') return;
+      begin();
       background = createAudioPlayer(loops[sound]);
       background.loop = true;
       background.volume = 0.6;
@@ -31,6 +44,17 @@ export function createMeditationAudio(): MeditationAudio {
       background?.pause();
       background?.remove();
       background = null;
+    },
+    endSession() {
+      background?.pause();
+      background?.remove();
+      background = null;
+      // Let the closing bell ring out before following the silent switch again,
+      // unless another session started meanwhile.
+      const ended = session;
+      setTimeout(() => {
+        if (session === ended) sessionMode(false);
+      }, 7000);
     },
   };
 }

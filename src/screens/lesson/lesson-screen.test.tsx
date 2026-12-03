@@ -12,7 +12,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ id: 'u1-l1-dukkha' }),
 }));
 jest.mock('@/services/provider', () => ({
-  useServices: () => ({ ...mockServices, audio: { playBell: jest.fn(), startBackground: jest.fn(), stopBackground: jest.fn() } }),
+  useServices: () => ({ ...mockServices, audio: { playBell: jest.fn(), startBackground: jest.fn(), stopBackground: jest.fn(), endSession: jest.fn() } }),
 }));
 jest.mock('react-native-safe-area-context', () => {
   const { View } = jest.requireActual('react-native');

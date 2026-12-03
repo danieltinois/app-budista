@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
 import type { Answer } from '@/modules/lesson-engine/api';
-import { Screen } from '@/modules/ui/api';
+import { feel, Screen } from '@/modules/ui/api';
 import { DoneStep, PracticeStep } from '@/screens/lesson/ending';
 import { ChoiceStep, MatchStep, OrderStep, ReadingStep, ReflectionStep } from '@/screens/lesson/exercises';
 import { LessonHeader } from '@/screens/lesson/parts';
@@ -19,7 +19,9 @@ export default function LessonScreen() {
   const close = () => router.back();
 
   const answer = (a: Answer) => {
-    run.answer(a);
+    const feedback = run.answer(a);
+    if (feedback.correct) feel.correct();
+    else feel.gentle();
     sync();
   };
   const next = () => {

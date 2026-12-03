@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import type { Quote } from '@/modules/content/api';
 import type { Feedback } from '@/modules/lesson-engine/api';
-import { Button, Card, CloseIcon, FlameIcon, fonts, ProgressBar, SourceLine, Txt, useTheme } from '@/modules/ui/api';
+import { Button, Card, CloseIcon, FlameIcon, fonts, ProgressBar, SheetIn, SourceLine, Txt, useTheme } from '@/modules/ui/api';
 
 export function LessonHeader({ progress, label, onClose }: { progress: number; label: string; onClose: () => void }) {
   const { colors } = useTheme();
@@ -50,37 +50,39 @@ export function Footer({ children }: { children: ReactNode }) {
 export function FeedbackSheet({ feedback, onContinue }: { feedback: Feedback; onContinue: () => void }) {
   const { colors } = useTheme();
   return (
-    <View
-      testID={feedback.correct ? 'feedback-correct' : 'feedback-gentle'}
-      style={{
-        backgroundColor: colors.surface,
-        borderTopLeftRadius: 28,
-        borderTopRightRadius: 28,
-        paddingHorizontal: 24,
-        paddingTop: 22,
-        paddingBottom: 16,
-        gap: 12,
-        shadowColor: colors.lockedDeep,
-        shadowOffset: { width: 0, height: -4 },
-        shadowOpacity: 0.7,
-        shadowRadius: 20,
-      }}
-    >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-        <FlameIcon size={24} color={feedback.correct ? colors.accent : colors.honey} />
-        <Txt variant="title" style={{ fontSize: 21, lineHeight: 26, flex: 1 }}>
-          {feedback.correct ? 'Isso mesmo.' : 'Quase. Tudo bem errar por aqui.'}
+    <SheetIn>
+      <View
+        testID={feedback.correct ? 'feedback-correct' : 'feedback-gentle'}
+        style={{
+          backgroundColor: colors.surface,
+          borderTopLeftRadius: 28,
+          borderTopRightRadius: 28,
+          paddingHorizontal: 24,
+          paddingTop: 22,
+          paddingBottom: 16,
+          gap: 12,
+          shadowColor: colors.lockedDeep,
+          shadowOffset: { width: 0, height: -4 },
+          shadowOpacity: 0.7,
+          shadowRadius: 20,
+        }}
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <FlameIcon size={24} color={feedback.correct ? colors.accent : colors.honey} />
+          <Txt variant="title" style={{ fontSize: 21, lineHeight: 26, flex: 1 }}>
+            {feedback.correct ? 'Isso mesmo.' : 'Quase. Tudo bem errar por aqui.'}
+          </Txt>
+        </View>
+        {!feedback.correct && (
+          <Txt variant="bodyStrong" color="accentDeep" testID="feedback-answer">
+            {feedback.correctAnswer.includes('\n') ? `A resposta é:\n${feedback.correctAnswer}` : `A resposta é: ${feedback.correctAnswer}`}
+          </Txt>
+        )}
+        <Txt variant="body" style={{ fontSize: 15, lineHeight: 22 }}>
+          {feedback.explanation}
         </Txt>
-      </View>
-      {!feedback.correct && (
-        <Txt variant="bodyStrong" color="accentDeep" testID="feedback-answer">
-          {feedback.correctAnswer.includes('\n') ? `A resposta é:\n${feedback.correctAnswer}` : `A resposta é: ${feedback.correctAnswer}`}
-        </Txt>
-      )}
-      <Txt variant="body" style={{ fontSize: 15, lineHeight: 22 }}>
-        {feedback.explanation}
-      </Txt>
-      <Button label="Continuar" onPress={onContinue} testID="feedback-continue" />
+        <Button label="Continuar" onPress={onContinue} testID="feedback-continue" />
     </View>
+    </SheetIn>
   );
 }

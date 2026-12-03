@@ -8,8 +8,10 @@ import {
   Button,
   Card,
   CheckIcon,
+  feel,
   FlameIcon,
   fonts,
+  GlowIn,
   LockIcon,
   LotusIcon,
   Orb,
@@ -105,17 +107,21 @@ function LessonNode({ row, width }: { row: Row; width: number }) {
   if (current) {
     return (
       <>
-        <Pressable
-          testID={`lesson-node-${lesson.id}`}
-          accessibilityRole="button"
-          accessibilityLabel={`${lesson.title}, lição atual`}
-          onPress={open}
-          style={{ position: 'absolute', left: x - ORB / 2, top: y - ORB / 2 }}
-        >
-          <Orb size={ORB} core={92} breathing>
-            <LotusIcon size={50} color={colors.onNode} />
-          </Orb>
-        </Pressable>
+        <GlowIn key={`orb-${lesson.id}`} style={{ position: 'absolute', left: x - ORB / 2, top: y - ORB / 2 }}>
+          <Pressable
+            testID={`lesson-node-${lesson.id}`}
+            accessibilityRole="button"
+            accessibilityLabel={`${lesson.title}, lição atual`}
+            onPress={() => {
+              feel.tap();
+              open();
+            }}
+          >
+            <Orb size={ORB} core={92} breathing>
+              <LotusIcon size={50} color={colors.onNode} />
+            </Orb>
+          </Pressable>
+        </GlowIn>
         <View
           style={{
             position: 'absolute',
@@ -149,7 +155,10 @@ function LessonNode({ row, width }: { row: Row; width: number }) {
         accessibilityLabel={`${lesson.title}, ${locked ? 'bloqueada' : 'concluída'}`}
         accessibilityState={{ disabled: locked }}
         disabled={locked}
-        onPress={open}
+        onPress={() => {
+          feel.tap();
+          open();
+        }}
         style={{
           position: 'absolute',
           left: x - NODE / 2,
