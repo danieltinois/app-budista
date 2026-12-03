@@ -112,40 +112,37 @@ def fire(seconds: float = 24.0, seed: int = 11) -> list[float]:
     return seamless(out)
 
 
-def tone(freqs: list[tuple[float, float, float]], seconds: float, attack: float = 0.004) -> list[float]:
-    """Sum of decaying sines: (frequency, amplitude, decay seconds)."""
+def soft(freqs: list[tuple[float, float, float]], seconds: float, attack: float) -> list[float]:
+    """Decaying sines with a slow, rounded (raised-cosine) attack: no clicks, no sharp highs."""
     n = int(seconds * RATE)
     out = []
     for i in range(n):
         t = i / RATE
-        s = sum(a * math.exp(-t / d) * math.sin(2 * math.pi * f * t) for f, a, d in freqs)
-        fade = min(1.0, (n - i) / (0.05 * RATE))
-        out.append(s * min(1.0, t / attack) * fade)
+        a = 0.5 - 0.5 * math.cos(math.pi * min(1.0, t / attack))
+        s = sum(amp * math.exp(-t / d) * math.sin(2 * math.pi * f * t) for f, amp, d in freqs)
+        out.append(s * a * min(1.0, (n - i) / (0.08 * RATE)))
     return out
 
 
-def tap(seed: int = 3) -> list[float]:
-    """Soft wooden 'toc' for buttons: a short knock with a tiny noise transient."""
-    rnd = random.Random(seed)
-    body = tone([(210.0, 1.0, 0.018), (520.0, 0.35, 0.010), (1180.0, 0.12, 0.006)], 0.09, attack=0.0015)
-    return [s + 0.08 * rnd.uniform(-1, 1) * math.exp(-i / (0.003 * RATE)) for i, s in enumerate(body)]
+# UI sounds chosen by ear on 2026-12-02 (kalimba, drop, sigh, soft bowl).
+def tap() -> list[float]:
+    """A tiny soft drop for taps."""
+    return soft([(320.0, 1.0, 0.035), (640.0, 0.08, 0.02)], 0.14, 0.008)
 
 
 def correct() -> list[float]:
-    """Two gentle rising bell tones."""
-    first = tone([(784.0, 1.0, 0.35), (1568.0, 0.25, 0.2)], 0.22)
-    second = tone([(1046.5, 1.0, 0.5), (2093.0, 0.2, 0.25)], 0.7)
-    return first + second
+    """One soft kalimba-like note."""
+    return soft([(659.3, 1.0, 0.45), (1318.5, 0.05, 0.12)], 1.1, 0.012)
 
 
 def gentle() -> list[float]:
-    """Neutral, warm single tone for a wrong answer (no buzz)."""
-    return tone([(392.0, 1.0, 0.25), (588.0, 0.3, 0.18)], 0.45, attack=0.01)
+    """A low sigh for a wrong answer (no buzz)."""
+    return soft([(293.7, 1.0, 0.3)], 0.7, 0.03)
 
 
 def complete() -> list[float]:
-    """Short singing-bowl chord for the end of a lesson."""
-    return tone([(330.0, 1.0, 1.4), (494.0, 0.6, 1.1), (660.0, 0.35, 0.8), (895.0, 0.15, 0.5)], 2.6, attack=0.01)
+    """Soft singing bowl for the end of a lesson."""
+    return soft([(330.0, 1.0, 1.6), (494.0, 0.45, 1.2), (660.0, 0.15, 0.8)], 3.0, 0.05)
 
 
 # name -> (generator, peak level). UI sounds are kept low on purpose.
@@ -153,10 +150,10 @@ SOUNDS = {
     "bell": (bell, 0.89),
     "rain": (rain, 0.89),
     "fire": (fire, 0.89),
-    "ui-tap": (tap, 0.35),
-    "ui-correct": (correct, 0.45),
-    "ui-gentle": (gentle, 0.35),
-    "ui-complete": (complete, 0.55),
+    "ui-tap": (tap, 0.10),
+    "ui-correct": (correct, 0.14),
+    "ui-gentle": (gentle, 0.09),
+    "ui-complete": (complete, 0.22),
 }
 
 

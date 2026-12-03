@@ -14,14 +14,13 @@ const sources: Record<Cue, number> = {
   complete: require('../../../../assets/sounds/ui-complete.m4a'),
 };
 
-const volume: Record<Cue, number> = { tap: 0.5, correct: 0.6, gentle: 0.5, complete: 0.7 };
-
 const players: Partial<Record<Cue, AudioPlayer>> = {};
 
 function play(cue: Cue): void {
   try {
     const player = (players[cue] ??= createAudioPlayer(sources[cue]));
-    player.volume = volume[cue];
+    // Loudness is baked into the files (kept very low on purpose).
+    player.volume = 1;
     player
       .seekTo(0)
       .then(() => player.play())
