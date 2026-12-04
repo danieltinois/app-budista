@@ -10,4 +10,10 @@ describe('composition root', () => {
     expect(await services.journal.listEntries()).toEqual([]);
     expect(services.meditation.durationOptionsMinutes()).toEqual([1, 3, 5, 10]);
   });
+
+  it('wires listening progress and the history content', async () => {
+    const services = await createServices(createTestDatabase(), createTestClock('2026-12-03T10:00:00Z'));
+    expect(await services.listening.listProgress()).toEqual([]);
+    expect(services.content.listChapters()).toHaveLength(24);
+  });
 });

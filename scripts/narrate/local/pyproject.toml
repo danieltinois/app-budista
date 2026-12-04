@@ -1,0 +1,9 @@
+[project]
+name = "narration-local"
+version = "0.1.0"
+description = "Local TTS (Chatterbox Multilingual, MIT) for the history audiobook"
+requires-python = ">=3.11,<3.12"
+dependencies = ["chatterbox-tts>=0.1.4", "setuptools<81", "kokoro>=0.9.4", "soundfile"]
+
+[tool.uv]
+package = false

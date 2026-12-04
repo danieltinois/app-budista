@@ -47,3 +47,6 @@ example
 
 # client test evidence (screenshots per tag)
 e2e/screenshots/
+
+# narration (TTS) cache, re-creatable
+.narration-cache/

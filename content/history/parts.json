@@ -1,0 +1,61 @@
+[
+  {
+    "id": "parte-1",
+    "order": 1,
+    "title": "Origens",
+    "chapterIds": [
+      "01-india-antiga",
+      "02-nascimento-juventude",
+      "03-renuncia-ascese",
+      "04-despertar",
+      "05-primeiro-sermao",
+      "06-sangha-monjas",
+      "07-ensino-parinibbana"
+    ]
+  },
+  {
+    "id": "parte-2",
+    "order": 2,
+    "title": "O budismo antigo na Índia",
+    "chapterIds": [
+      "08-concilios-canone",
+      "09-escolas-abhidharma",
+      "10-ashoka"
+    ]
+  },
+  {
+    "id": "parte-3",
+    "order": 3,
+    "title": "Os grandes caminhos",
+    "chapterIds": [
+      "11-theravada",
+      "12-mahayana",
+      "13-nagarjuna-nalanda",
+      "14-vajrayana"
+    ]
+  },
+  {
+    "id": "parte-4",
+    "order": 4,
+    "title": "A viagem pela Ásia",
+    "chapterIds": [
+      "15-rota-da-seda-china",
+      "16-escolas-chinesas",
+      "17-coreia-vietna",
+      "18-japao",
+      "19-tibete",
+      "20-declinio-india"
+    ]
+  },
+  {
+    "id": "parte-5",
+    "order": 5,
+    "title": "O mundo moderno",
+    "chapterIds": [
+      "21-reformas-renascimento",
+      "22-ocidente",
+      "23-brasil",
+      "24-budismo-hoje"
+    ]
+  }
+]

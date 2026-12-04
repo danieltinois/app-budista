@@ -1,7 +1,9 @@
 // Composition root: the only place that wires implementations together.
-import { rawLessons, rawUnits } from '../../content';
+import { rawChapters, rawHistoryParts, rawLessons, rawUnits } from '../../content';
 
 import type { Clock } from '@/lib/clock';
+import type { ListeningProgress } from '@/modules/audiobook/api';
+import { createListeningProgress, listeningSchema } from '@/modules/audiobook/impl';
 import type { SqlDatabase } from '@/lib/db';
 import type { ContentService } from '@/modules/content/api';
 import { createContentService } from '@/modules/content/impl';
@@ -20,13 +22,14 @@ export type Services = {
   journal: JournalService;
   lessons: LessonEngine;
   meditation: MeditationService;
+  listening: ListeningProgress;
 };
 
-export const appSchema = ['PRAGMA journal_mode = WAL;', progressSchema, journalSchema, meditationSchema].join('\n');
+export const appSchema = ['PRAGMA journal_mode = WAL;', progressSchema, journalSchema, meditationSchema, listeningSchema].join('\n');
 
 export async function createServices(db: SqlDatabase, clock: Clock): Promise<Services> {
   await db.execAsync(appSchema);
-  const content = createContentService(rawUnits, rawLessons);
+  const content = createContentService(rawUnits, rawLessons, rawHistoryParts, rawChapters);
   const progress = createProgressService(db, clock);
   const journal = createJournalService(db, clock);
   return {
@@ -35,5 +38,6 @@ export async function createServices(db: SqlDatabase, clock: Clock): Promise<Ser
     journal,
     lessons: createLessonEngine({ content, progress, journal }),
     meditation: createMeditationService(db, progress),
+    listening: createListeningProgress(db, clock, progress),
   };
 }

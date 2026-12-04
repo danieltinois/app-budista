@@ -1,0 +1,91 @@
+# Roteiro 5: ouvir o capítulo 1 da história, retomar depois de fechar o app,
+# ouvir até o fim (conta como dia de prática) e ver o capítulo no Progresso.
+# Pré-condição: rodar depois de 01..04 (sem clearState).
+appId: app.conceitos.budismo
+name: 05 historia
+---
+- tapOn: "História"
+- extendedWaitUntil:
+    visible: "A história do budismo"
+    timeout: 10000
+- assertVisible: "0 de 24 capítulos ouvidos · narrado por voz de IA"
+- assertVisible: ".*2\\. .*em breve.*"
+- takeScreenshot: flow-05-history-list
+- tapOn:
+    id: "chapter-01-india-antiga"
+- extendedWaitUntil:
+    visible: "Narrado por voz de IA · roteiro com revisão pendente"
+    timeout: 10000
+- tapOn:
+    id: "player-toggle"
+- assertVisible: "Pausar"
+# tocar no 2º parágrafo (0:27) com o áudio tocando: pula para ele e continua tocando
+- tapOn:
+    id: "paragraph-1"
+- assertVisible:
+    id: "player-position"
+    text: "0:[2-4]\\d"
+- assertVisible: "Pausar"
+- takeScreenshot: flow-05-player-playing
+# pausar e avançar 2 min com o +15 s (cada toque do Maestro leva alguns segundos)
+- tapOn:
+    id: "player-toggle"
+- repeat:
+    times: 8
+    commands:
+      - tapOn:
+          id: "player-forward-15"
+- assertVisible:
+    id: "player-position"
+    text: "2:[2-5]\\d"
+# fechar o app por completo e reabrir: a escuta continua de onde parou
+- stopApp
+- launchApp:
+    stopApp: true
+- extendedWaitUntil:
+    visible: "Trilha"
+    timeout: 15000
+- tapOn: "História"
+- assertVisible: "Continuar ouvindo.*"
+- tapOn:
+    id: "continue-listening"
+- extendedWaitUntil:
+    visible:
+      id: "player-position"
+      text: "2:[2-5]\\d"
+    timeout: 10000
+- takeScreenshot: flow-05-player-resumed
+# avançar até perto do fim (+6:30), acelerar e ouvir até o fim
+- repeat:
+    times: 26
+    commands:
+      - tapOn:
+          id: "player-forward-15"
+# tocar na velocidade até chegar em 1,5x
+- repeat:
+    times: 4
+    while:
+      notVisible: ".*1,5x"
+    commands:
+      - tapOn:
+          id: "player-speed"
+- assertVisible: ".*1,5x"
+- tapOn:
+    id: "player-toggle"
+- extendedWaitUntil:
+    visible: "Capítulo ouvido"
+    timeout: 90000
+- assertVisible: "Conta como dia de prática."
+- takeScreenshot: flow-05-chapter-heard
+- tapOn:
+    id: "chapter-done-back"
+- extendedWaitUntil:
+    visible: "1 de 24 capítulos ouvidos · narrado por voz de IA"
+    timeout: 10000
+- takeScreenshot: flow-05-history-after
+- tapOn: "Progresso"
+- assertVisible:
+    id: "stat-chapters"
+    text: "1"
+- assertVisible: "capítulo"
+- takeScreenshot: flow-05-progress-chapters

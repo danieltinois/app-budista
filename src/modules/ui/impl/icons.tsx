@@ -96,3 +96,34 @@ export function SmallLockIcon({ size = 16, color }: IconProps) {
     </Svg>
   );
 }
+
+export function BookIcon({ size = 24, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 26 26" fill="none">
+      <Path
+        d="M13 7.5C11 5.8 8.2 5.1 4.5 5.3v13.4c3.7-.2 6.5.5 8.5 2.2 2-1.7 4.8-2.4 8.5-2.2V5.3c-3.7-.2-6.5.5-8.5 2.2z"
+        stroke={color}
+        strokeWidth={2.2}
+        strokeLinejoin="round"
+      />
+      <Path d="M13 7.5v13.4" stroke={color} strokeWidth={2.2} />
+    </Svg>
+  );
+}
+
+export function PlayIcon({ size = 20, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 20 20" fill="none">
+      <Path d="M6 4.2v11.6c0 .8.9 1.3 1.6.8l8.6-5.8c.6-.4.6-1.2 0-1.6L7.6 3.4C6.9 2.9 6 3.4 6 4.2z" fill={color} />
+    </Svg>
+  );
+}
+
+export function PauseIcon({ size = 20, color }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 20 20" fill="none">
+      <Rect x={5} y={4} width={3.6} height={12} rx={1.4} fill={color} />
+      <Rect x={11.4} y={4} width={3.6} height={12} rx={1.4} fill={color} />
+    </Svg>
+  );
+}

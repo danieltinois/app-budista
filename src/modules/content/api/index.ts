@@ -115,7 +115,43 @@ export type Unit = {
   lessonIds: string[];
 };
 
+/** A part of the narrated history of Buddhism (e.g. "Origens"). */
+export type HistoryPart = {
+  id: string;
+  order: number;
+  title: string;
+  chapterIds: string[];
+};
+
+export type HistoryParagraph = {
+  text: string;
+  /** Canonical passage read in this paragraph (Sujato, CC0). */
+  quote?: Quote;
+  /** Where this paragraph starts in the chapter audio; written by the narration script. */
+  startMs?: number;
+};
+
+/** One narrated chapter of the history. Not narrated yet when `audio` is absent. */
+export type HistoryChapter = {
+  id: string;
+  partId: string;
+  order: number;
+  title: string;
+  summary: string;
+  review: ReviewStatus;
+  /** Bibliography lines shown in the player. */
+  sources: string[];
+  paragraphs: HistoryParagraph[];
+  durationMs?: number;
+  /** Asset key of the narration, e.g. "history-01". */
+  audio?: string;
+};
+
 export interface ContentService {
+  listHistoryParts(): HistoryPart[];
+  /** All chapters, by part order then chapter order. */
+  listChapters(): HistoryChapter[];
+  getChapter(chapterId: string): HistoryChapter | undefined;
   listUnits(): Unit[];
   getUnit(unitId: string): Unit | undefined;
   /** Lessons of a unit, in path order. */

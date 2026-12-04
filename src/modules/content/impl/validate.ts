@@ -1,4 +1,12 @@
-import type { Exercise, Lesson, Quote, Unit } from '@/modules/content/api';
+import type {
+  Exercise,
+  HistoryChapter,
+  HistoryParagraph,
+  HistoryPart,
+  Lesson,
+  Quote,
+  Unit,
+} from '@/modules/content/api';
 
 /** Thrown when a content file does not follow the lesson format. */
 export class ContentError extends Error {
@@ -173,6 +181,63 @@ export function parseLesson(raw: unknown): Lesson {
       steps: strList(practice, 'steps', `${where}.practice`, 1),
       durationSeconds,
     },
+  };
+}
+
+export function parseChapter(raw: unknown): HistoryChapter {
+  if (!isObj(raw)) throw new ContentError('chapter', 'must be an object');
+  const id = str(raw, 'id', 'chapter');
+  const where = `chapter ${id}`;
+  if (raw.review !== 'pending' && raw.review !== 'approved') {
+    throw new ContentError(where, '"review" must be "pending" or "approved"');
+  }
+  const rawParagraphs = raw.paragraphs;
+  if (!Array.isArray(rawParagraphs)) throw new ContentError(where, '"paragraphs" must be a list');
+  const paragraphs: HistoryParagraph[] = rawParagraphs.map((p, i) => {
+    const at = `${where}.paragraphs[${i}]`;
+    if (!isObj(p)) throw new ContentError(at, 'paragraph must be an object');
+    return {
+      text: str(p, 'text', at),
+      quote: optionalQuote(p, at),
+      startMs: p.startMs === undefined ? undefined : num(p, 'startMs', at),
+    };
+  });
+  const audio = typeof raw.audio === 'string' ? raw.audio : undefined;
+  const durationMs = raw.durationMs === undefined ? undefined : num(raw, 'durationMs', where);
+  const timed = paragraphs.some((p) => p.startMs !== undefined);
+  if (audio || timed) {
+    if (paragraphs.length === 0) throw new ContentError(where, 'a narrated chapter needs paragraphs');
+    if (paragraphs.some((p) => p.startMs === undefined)) throw new ContentError(where, 'every paragraph needs startMs');
+    const starts = paragraphs.map((p) => p.startMs as number);
+    if (starts[0] !== 0) throw new ContentError(where, 'the first paragraph startMs must be 0');
+    if (starts.some((s, i) => i > 0 && s <= starts[i - 1])) throw new ContentError(where, 'startMs must increase');
+    if (durationMs === undefined || durationMs <= starts[starts.length - 1]) {
+      throw new ContentError(where, '"durationMs" must be after the last paragraph');
+    }
+  }
+  return {
+    id,
+    partId: str(raw, 'partId', where),
+    order: num(raw, 'order', where),
+    title: str(raw, 'title', where),
+    summary: str(raw, 'summary', where),
+    review: raw.review,
+    sources: strList(raw, 'sources', where, 1),
+    paragraphs,
+    durationMs,
+    audio,
+  };
+}
+
+export function parseHistoryPart(raw: unknown): HistoryPart {
+  if (!isObj(raw)) throw new ContentError('part', 'must be an object');
+  const id = str(raw, 'id', 'part');
+  const where = `part ${id}`;
+  return {
+    id,
+    order: num(raw, 'order', where),
+    title: str(raw, 'title', where),
+    chapterIds: strList(raw, 'chapterIds', where, 1),
   };
 }
 

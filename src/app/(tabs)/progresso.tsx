@@ -18,21 +18,25 @@ function relativeDay(iso: string, now: Date): string {
 }
 
 export default function ProgressScreen() {
-  const { progress, journal, content } = useServices();
+  const { progress, journal, content, listening } = useServices();
   const { colors } = useTheme();
   const focused = useIsFocused();
   const [summary, setSummary] = useState<PracticeSummary | null>(null);
   const [lessons, setLessons] = useState(0);
+  const [chaptersHeard, setChaptersHeard] = useState(0);
   const [entries, setEntries] = useState<JournalEntry[]>([]);
 
   useFocusEffect(
     useCallback(() => {
-      Promise.all([progress.getPracticeSummary(), progress.getCompletedLessonIds(), journal.listEntries()]).then(([s, ids, e]) => {
-        setSummary(s);
-        setLessons(ids.length);
-        setEntries(e);
-      });
-    }, [progress, journal]),
+      Promise.all([progress.getPracticeSummary(), progress.getCompletedLessonIds(), journal.listEntries(), listening.listProgress()]).then(
+        ([s, ids, e, heard]) => {
+          setSummary(s);
+          setLessons(ids.length);
+          setEntries(e);
+          setChaptersHeard(heard.filter((p) => p.heardAt).length);
+        },
+      );
+    }, [progress, journal, listening]),
   );
 
   if (!summary) return <Screen edges={['top']} />;
@@ -41,6 +45,7 @@ export default function ProgressScreen() {
     [summary.totalDays, summary.totalDays === 1 ? 'dia de prática' : 'dias de prática', 'stat-days'],
     [summary.totalMinutes, 'minutos', 'stat-minutes'],
     [lessons, lessons === 1 ? 'lição' : 'lições', 'stat-lessons'],
+    [chaptersHeard, chaptersHeard === 1 ? 'capítulo' : 'capítulos', 'stat-chapters'],
   ];
 
   return (
@@ -54,7 +59,7 @@ export default function ProgressScreen() {
             Cada dia de prática conta. Pausas também fazem parte.
           </Txt>
         </FocusIn>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {stats.map(([n, label, id]) => (
             <StatCard key={id} value={n} label={label} testID={id} focused={focused} />
           ))}
@@ -118,7 +123,7 @@ export default function ProgressScreen() {
 function StatCard({ value, label, testID, focused }: { value: number; label: string; testID: string; focused: boolean }) {
   const shown = useCountUp(value, focused);
   return (
-    <Card style={{ flex: 1, alignItems: 'center', paddingVertical: 16, paddingHorizontal: 8 }}>
+    <Card style={{ flexBasis: '47%', flexGrow: 1, alignItems: 'center', paddingVertical: 16, paddingHorizontal: 8 }}>
       <Txt variant="number" testID={testID}>
         {String(shown)}
       </Txt>

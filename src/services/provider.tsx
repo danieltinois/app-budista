@@ -1,13 +1,19 @@
 import { openDatabaseAsync } from 'expo-sqlite';
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
+import { AppState } from 'react-native';
+
+import { historyAudio } from '../../content/audio';
 
 import { systemClock } from '@/lib/clock';
+import type { AudiobookPlayer } from '@/modules/audiobook/api';
+import { createAudiobookPlayer } from '@/modules/audiobook/impl';
+import { createExpoAudioPort } from '@/modules/audiobook/impl/expo-audio-port';
 import type { MeditationAudio } from '@/modules/meditation/api';
 import { createMeditationAudio } from '@/modules/meditation/impl/audio';
 
 import { createServices, type Services } from './index';
 
-export type AppServices = Services & { audio: MeditationAudio };
+export type AppServices = Services & { audio: MeditationAudio; audiobook: AudiobookPlayer };
 
 const ServicesContext = createContext<AppServices | null>(null);
 
@@ -23,7 +29,14 @@ export function ServicesProvider({ children, fallback }: { children: ReactNode; 
     (async () => {
       const db = await openDatabaseAsync(databaseName);
       const created = await createServices(db, systemClock);
-      if (!cancelled) setServices({ ...created, audio: createMeditationAudio() });
+      const audiobook = createAudiobookPlayer({
+        content: created.content,
+        listening: created.listening,
+        port: createExpoAudioPort(),
+        audioSource: (key) => historyAudio[key],
+        clock: systemClock,
+      });
+      if (!cancelled) setServices({ ...created, audio: createMeditationAudio(), audiobook });
     })().catch((e: unknown) => {
       if (!cancelled) setError(e instanceof Error ? e : new Error(String(e)));
     });
@@ -31,6 +44,15 @@ export function ServicesProvider({ children, fallback }: { children: ReactNode; 
       cancelled = true;
     };
   }, []);
+
+  // Keep the listening position when the app leaves the foreground.
+  useEffect(() => {
+    if (!services) return;
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'background') void services.audiobook.onAppBackground();
+    });
+    return () => sub.remove();
+  }, [services]);
 
   if (error) throw error;
   if (!services) return <>{fallback ?? null}</>;

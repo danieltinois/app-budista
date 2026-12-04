@@ -22,6 +22,7 @@ function AppStack() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'fade' }}>
         <Stack.Screen name="licao/[id]" options={{ gestureEnabled: false, animation: 'slide_from_bottom' }} />
         <Stack.Screen name="meditando" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="historia/[id]" options={{ animation: 'slide_from_bottom' }} />
       </Stack>
     </>
   );
