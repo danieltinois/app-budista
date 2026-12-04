@@ -114,4 +114,17 @@ describe('transcript follow', () => {
     await rerenderAt(r, 3);
     expect(scrollTo).toHaveBeenCalledWith({ y: 576, animated: true });
   });
+
+  it('follows again when the paragraph being read is back in view with its top hidden', async () => {
+    const r = await show(1);
+    await layOut();
+    await fireEvent(screen.getByTestId('transcript'), 'scrollBeginDrag');
+    await fireEvent(screen.getByTestId('transcript'), 'scrollEndDrag', { nativeEvent: { contentOffset: { x: 0, y: 700 } } });
+    // Paragraph 1 spans 200-380: back with its first 60 px under the header.
+    await fireEvent(screen.getByTestId('transcript'), 'scrollBeginDrag');
+    await fireEvent(screen.getByTestId('transcript'), 'scrollEndDrag', { nativeEvent: { contentOffset: { x: 0, y: 260 } } });
+    scrollTo.mockClear();
+    await rerenderAt(r, 2);
+    expect(scrollTo).toHaveBeenCalledWith({ y: 376, animated: true });
+  });
 });

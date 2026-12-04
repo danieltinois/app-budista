@@ -21,6 +21,7 @@ export function Transcript({
   const scroll = useRef<ScrollViewInstance>(null);
   const [tops, setTops] = useState<Record<number, number>>({});
   const viewport = useRef(0);
+  const heights = useRef<Record<number, number>>({});
   // Once the listener scrolls away to read, the script stops following the
   // narration until they tap a paragraph or scroll back to the one being read.
   const follow = useRef<Follow>({ following: true, dragging: false });
@@ -35,8 +36,11 @@ export function Transcript({
   /** Where scrolling settled: following again only if the paragraph being read is in view. */
   const settled = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const offset = e.nativeEvent.contentOffset.y;
-    const y = tops[current];
-    follow.current.following = y !== undefined && y >= offset - 40 && y <= offset + viewport.current - 40;
+    const top = tops[current];
+    const bottom = top === undefined ? undefined : top + (heights.current[current] ?? 0);
+    // In view: more than a sliver of it shows, even with its top under the header.
+    follow.current.following =
+      top !== undefined && bottom !== undefined && top < offset + viewport.current - 40 && bottom > offset + 40;
   };
 
   return (
@@ -59,7 +63,8 @@ export function Transcript({
         const on = i === current;
         return (
           <View key={i} testID={`paragraph-wrap-${i}`} onLayout={(e) => {
-            const y = e.nativeEvent.layout.y;
+            const { y, height } = e.nativeEvent.layout;
+            heights.current[i] = height;
             setTops((prev) => (prev[i] === y ? prev : { ...prev, [i]: y }));
           }}>
             <Pressable
