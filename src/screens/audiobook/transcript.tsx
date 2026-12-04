@@ -1,19 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, type ScrollViewInstance, View } from 'react-native';
+import { type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, type ScrollViewInstance, View } from 'react-native';
 
 import type { HistoryChapter } from '@/modules/content/api';
 import { fonts, Txt, useTheme } from '@/modules/ui/api';
 import { QuoteCard } from '@/screens/lesson/parts';
 
-/** After the listener scrolls, the script stops following the narration for this long. */
-const BROWSE_MS = 6000;
-
-type Browsing = { dragging: boolean; until: number };
-
-/** Event handlers only: the listener stopped scrolling (or tapped), follow again after `ms`. */
-function browseFor(state: { current: Browsing }, ms: number) {
-  state.current = { dragging: false, until: Date.now() + ms };
-}
+type Follow = { following: boolean; dragging: boolean };
 
 /** The chapter script; follows the narration and seeks when a paragraph is tapped. */
 export function Transcript({
@@ -28,25 +20,40 @@ export function Transcript({
   const { colors } = useTheme();
   const scroll = useRef<ScrollViewInstance>(null);
   const [tops, setTops] = useState<Record<number, number>>({});
-  // While the listener scrolls (and a moment after), they are browsing: don't snap back.
-  const browsing = useRef<Browsing>({ dragging: false, until: 0 });
+  const viewport = useRef(0);
+  // Once the listener scrolls away to read, the script stops following the
+  // narration until they tap a paragraph or scroll back to the one being read.
+  const follow = useRef<Follow>({ following: true, dragging: false });
 
   useEffect(() => {
     const y = tops[current];
-    const b = browsing.current;
-    if (y === undefined || b.dragging || Date.now() < b.until) return;
+    const f = follow.current;
+    if (y === undefined || f.dragging || !f.following) return;
     scroll.current?.scrollTo({ y: Math.max(0, y - 24), animated: true });
   }, [current, tops]);
+
+  /** Where scrolling settled: following again only if the paragraph being read is in view. */
+  const settled = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const offset = e.nativeEvent.contentOffset.y;
+    const y = tops[current];
+    follow.current.following = y !== undefined && y >= offset - 40 && y <= offset + viewport.current - 40;
+  };
 
   return (
     <ScrollView
       ref={scroll}
       testID="transcript"
-      onScrollBeginDrag={() => {
-        browsing.current = { dragging: true, until: 0 };
+      onLayout={(e) => {
+        viewport.current = e.nativeEvent.layout.height;
       }}
-      onScrollEndDrag={() => browseFor(browsing, BROWSE_MS)}
-      onMomentumScrollEnd={() => browseFor(browsing, BROWSE_MS)}
+      onScrollBeginDrag={() => {
+        follow.current = { following: false, dragging: true };
+      }}
+      onScrollEndDrag={(e) => {
+        follow.current.dragging = false;
+        settled(e);
+      }}
+      onMomentumScrollEnd={settled}
       contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 40, gap: 12 }}>
       {chapter.paragraphs.map((p, i) => {
         const on = i === current;
@@ -61,8 +68,8 @@ export function Transcript({
               accessibilityLabel={p.text}
               accessibilityState={{ selected: on }}
               onPress={() => {
-                // Tapping a paragraph means "read from here": follow again right away.
-                browseFor(browsing, 0);
+                // Tapping a paragraph means "read from here": follow again.
+                follow.current = { following: true, dragging: false };
                 onSeek(i);
               }}
               style={{ borderRadius: 16, padding: on ? 14 : 0, backgroundColor: on ? colors.honeyTint : 'transparent', gap: 12 }}

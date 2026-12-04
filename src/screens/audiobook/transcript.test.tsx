@@ -37,6 +37,7 @@ async function show(current: number) {
 }
 
 async function layOut() {
+  await fireEvent(screen.getByTestId('transcript'), 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 300, height: 400 } } });
   for (let i = 0; i < 4; i++) {
     await fireEvent(screen.getByTestId(`paragraph-wrap-${i}`), 'layout', { nativeEvent: { layout: { x: 0, y: i * 200, width: 300, height: 180 } } });
   }
@@ -69,14 +70,48 @@ describe('transcript follow', () => {
     expect(scrollTo).not.toHaveBeenCalled();
   });
 
-  it('follows again a few seconds after the listener stops scrolling', async () => {
+  it('stays where the listener scrolled to, however long they read there', async () => {
     const r = await show(0);
     await layOut();
     await fireEvent(screen.getByTestId('transcript'), 'scrollBeginDrag');
-    await fireEvent(screen.getByTestId('transcript'), 'scrollEndDrag');
-    now += 8_000;
+    await fireEvent(screen.getByTestId('transcript'), 'scrollEndDrag', { nativeEvent: { contentOffset: { x: 0, y: 600 } } });
+    now += 60_000;
     scrollTo.mockClear();
-    await rerenderAt(r, 2);
-    expect(scrollTo).toHaveBeenCalledWith({ y: 376, animated: true });
+    await rerenderAt(r, 1);
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('follows again once the listener scrolls back to the paragraph being read', async () => {
+    const r = await show(0);
+    await layOut();
+    await fireEvent(screen.getByTestId('transcript'), 'scrollBeginDrag');
+    await fireEvent(screen.getByTestId('transcript'), 'scrollEndDrag', { nativeEvent: { contentOffset: { x: 0, y: 600 } } });
+    await fireEvent(screen.getByTestId('transcript'), 'scrollBeginDrag');
+    await fireEvent(screen.getByTestId('transcript'), 'scrollEndDrag', { nativeEvent: { contentOffset: { x: 0, y: 0 } } });
+    scrollTo.mockClear();
+    await rerenderAt(r, 1);
+    expect(scrollTo).toHaveBeenCalledWith({ y: 176, animated: true });
+  });
+
+  it('follows again when the listener taps a paragraph', async () => {
+    const r = await show(0);
+    await layOut();
+    await fireEvent(screen.getByTestId('transcript'), 'scrollBeginDrag');
+    await fireEvent(screen.getByTestId('transcript'), 'scrollEndDrag', { nativeEvent: { contentOffset: { x: 0, y: 600 } } });
+    await fireEvent.press(screen.getByTestId('paragraph-3'));
+    scrollTo.mockClear();
+    await rerenderAt(r, 3);
+    expect(scrollTo).toHaveBeenCalledWith({ y: 576, animated: true });
+  });
+
+  it("does not take the app's own scrolling for the listener's", async () => {
+    const r = await show(0);
+    await layOut();
+    await rerenderAt(r, 1);
+    // iOS reports the end of a programmatic animated scroll as a momentum end.
+    await fireEvent(screen.getByTestId('transcript'), 'momentumScrollEnd', { nativeEvent: { contentOffset: { x: 0, y: 176 } } });
+    scrollTo.mockClear();
+    await rerenderAt(r, 3);
+    expect(scrollTo).toHaveBeenCalledWith({ y: 576, animated: true });
   });
 });
