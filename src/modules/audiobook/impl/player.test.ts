@@ -278,4 +278,18 @@ describe('audiobook player', () => {
     port.tick(5000);
     expect(player.snapshot()).toMatchObject({ sleepMinutes: null, sleepEndsAt: null, status: 'paused' });
   });
+
+  it('ignores a stale position reported right after a seek', async () => {
+    const { player, port, advance } = setup();
+    await player.load('a', { resume: false });
+    player.play();
+    advance(2000);
+    port.tick(10_000);
+    player.seekToParagraph(2);
+    port.tick(10_500);
+    expect(player.snapshot()).toMatchObject({ positionMs: 80_000, paragraphIndex: 2 });
+    advance(1500);
+    port.tick(81_000);
+    expect(player.snapshot().positionMs).toBe(81_000);
+  });
 });

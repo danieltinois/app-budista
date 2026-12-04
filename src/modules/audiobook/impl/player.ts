@@ -34,6 +34,7 @@ export function createAudiobookPlayer({ content, listening, port, audioSource, c
   let sleepEndsAt: number | null = null;
   let sleepMinutes: 15 | 30 | null = null;
   let commandAt = 0;
+  let seek: { at: number; targetMs: number } | null = null;
   let lastSavedMs = 0;
   let heardReported = false;
   let offTick: (() => void) | null = null;
@@ -96,7 +97,14 @@ export function createAudiobookPlayer({ content, listening, port, audioSource, c
     }
   }
 
+  /** Right after a seek the native player may still report the old position. */
+  function staleAfterSeek(ms: number): boolean {
+    if (!seek || clock.now().getTime() - seek.at >= SETTLE_MS) return false;
+    return Math.abs(ms - seek.targetMs) > 2000;
+  }
+
   function onTick(ms: number, finished: boolean, playing: boolean) {
+    if (!finished && staleAfterSeek(ms)) return;
     positionMs = clampPosition(ms, durationMs);
     if (!finished) followNative(playing);
     if (status === 'playing' && Math.abs(positionMs - lastSavedMs) >= SAVE_EVERY_MS) void save();
@@ -113,6 +121,7 @@ export function createAudiobookPlayer({ content, listening, port, audioSource, c
 
   function seekTo(ms: number) {
     positionMs = clampPosition(ms, durationMs);
+    seek = { at: clock.now().getTime(), targetMs: positionMs };
     port.seekTo(positionMs);
     reportHeardIfNeeded();
     // A restart resumes where the listener jumped to, even backwards.
