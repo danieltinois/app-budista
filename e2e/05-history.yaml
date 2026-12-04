@@ -23,6 +23,7 @@ name: 05 historia
 - scrollUntilVisible:
     element:
       id: "paragraph-5"
+    centerElement: true
 - tapOn:
     id: "paragraph-5"
 - takeScreenshot: flow-05-player-playing
@@ -53,9 +54,10 @@ name: 05 historia
     element:
       id: "paragraph-16"
     visibilityPercentage: 50
+    centerElement: true
 - tapOn:
     id: "paragraph-16"
-# a velocidade fica salva entre execuções: tocar até chegar em 1,5x
+# tocar na velocidade até chegar em 1,5x
 - repeat:
     times: 4
     while:
