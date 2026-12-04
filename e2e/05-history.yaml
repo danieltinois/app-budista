@@ -27,14 +27,14 @@ name: 05 historia
     text: "0:[2-4]\\d"
 - assertVisible: "Pausar"
 - takeScreenshot: flow-05-player-playing
-# avançar 2 min com o +15 s e pausar
+# pausar e avançar 2 min com o +15 s (cada toque do Maestro leva alguns segundos)
+- tapOn:
+    id: "player-toggle"
 - repeat:
     times: 8
     commands:
       - tapOn:
           id: "player-forward-15"
-- tapOn:
-    id: "player-toggle"
 - assertVisible:
     id: "player-position"
     text: "2:[2-5]\\d"
