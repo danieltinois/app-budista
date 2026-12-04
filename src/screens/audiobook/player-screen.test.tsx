@@ -151,6 +151,13 @@ describe('chapter player', () => {
     expect(screen.queryByTestId('chapter-done-next')).toBeNull();
   });
 
+  it('starts a heard chapter over when it is opened again', async () => {
+    fake.set({ chapterId: '01-india-antiga', status: 'ended', positionMs: 540_000 });
+    await renderPlayer();
+    expect(fake.player.load).toHaveBeenCalledWith('01-india-antiga', { resume: true });
+    expect(screen.queryByText('Capítulo ouvido')).toBeNull();
+  });
+
   it('shows "Em breve" without controls for a chapter not narrated yet', async () => {
     mockChapterId = '02-nascimento-juventude';
     await renderPlayer();

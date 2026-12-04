@@ -26,8 +26,10 @@ export default function ChapterPlayer() {
     if (ended) feel.complete();
   }, [ended]);
 
+  // Opening a chapter loads it; a chapter that was heard to the end starts over.
   useEffect(() => {
-    if (!narrated || audiobook.snapshot().chapterId === id) return;
+    const current = audiobook.snapshot();
+    if (!narrated || (current.chapterId === id && current.status !== 'ended')) return;
     audiobook.load(id, { resume: true }).catch(() => undefined);
   }, [audiobook, id, narrated]);
 
