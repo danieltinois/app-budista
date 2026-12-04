@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -19,7 +19,6 @@ export default function ChapterPlayer() {
   const chapter = content.getChapter(id);
   const chapters = content.listChapters();
   const parts = content.listHistoryParts();
-  const [sleepChoice, setSleepChoice] = useState<15 | 30 | null>(null);
   const narrated = !!chapter?.audio;
   const ended = snap.chapterId === id && snap.status === 'ended';
 
@@ -40,8 +39,7 @@ export default function ChapterPlayer() {
     return c?.audio ? () => router.replace({ pathname: '/historia/[id]', params: { id: c.id } }) : null;
   };
   const mine = snap.chapterId === chapter.id;
-  // When the timer fires (no deadline left), it shows as off.
-  const sleep = snap.sleepEndsAt === null ? null : sleepChoice;
+  const sleep = snap.sleepMinutes;
   const view = mine ? snap : { ...snap, status: 'paused' as const, positionMs: 0, paragraphIndex: 0, durationMs: chapter.durationMs ?? 0 };
 
   return (
@@ -87,9 +85,7 @@ export default function ChapterPlayer() {
             onSkip={(ms) => audiobook.seekBy(ms)}
             onSpeed={() => audiobook.setRate(nextRate[view.rate])}
             onSleep={() => {
-              const next = sleep === null ? 15 : sleep === 15 ? 30 : null;
-              setSleepChoice(next);
-              audiobook.setSleepTimer(next);
+              audiobook.setSleepTimer(sleep === null ? 15 : sleep === 15 ? 30 : null);
             }}
             onPrev={neighbor(-1)}
             onNext={neighbor(1)}

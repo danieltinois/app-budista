@@ -3,8 +3,9 @@ import { type AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-aud
 import type { AudioPort, Rate } from '@/modules/audiobook/api';
 
 // expo-audio implementation of the audiobook sound. Lock-screen controls need
-// exclusive audio ('doNotMix') while a chapter is open; the app goes back to
-// mixing with other audio when the chapter is released.
+// exclusive audio ('doNotMix') while a chapter plays; the app goes back to
+// mixing with other audio when the chapter is released. The session is shared
+// with meditation, so it is taken back on every play.
 
 function exclusive(active: boolean): void {
   setAudioModeAsync({
@@ -16,20 +17,26 @@ function exclusive(active: boolean): void {
 
 export function createExpoAudioPort(): AudioPort {
   let player: AudioPlayer | null = null;
-  const listeners = new Set<(positionMs: number, finished: boolean) => void>();
+  const listeners = new Set<(positionMs: number, finished: boolean, playing: boolean) => void>();
   let subscription: { remove(): void } | null = null;
 
   return {
     open(source, meta) {
       exclusive(true);
       player = createAudioPlayer(source, { updateInterval: 500 });
-      player.setActiveForLockScreen(true, { title: meta.title, artist: meta.artist });
+      player.setActiveForLockScreen(
+        true,
+        { title: meta.title, artist: meta.artist },
+        { showSeekForward: true, showSeekBackward: true, seekForwardIntervalSeconds: 15, seekBackwardIntervalSeconds: 15 },
+      );
       subscription = player.addListener('playbackStatusUpdate', (status) => {
-        for (const l of listeners) l(Math.round(status.currentTime * 1000), status.didJustFinish);
+        for (const l of listeners) l(Math.round(status.currentTime * 1000), status.didJustFinish, status.playing);
       });
     },
     play() {
-      player?.play();
+      if (!player) return;
+      exclusive(true);
+      player.play();
     },
     pause() {
       player?.pause();

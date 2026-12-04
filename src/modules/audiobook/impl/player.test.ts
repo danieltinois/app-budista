@@ -8,14 +8,17 @@ class FakeAudioPort implements AudioPort {
   position = 0;
   duration = 100_000;
   rate: Rate = 1;
-  private listener: ((p: number, f: boolean) => void) | null = null;
+  playing = false;
+  private listener: ((p: number, f: boolean, playing: boolean) => void) | null = null;
   open(source: number) {
     this.calls.push(`open:${source}`);
   }
   play() {
+    this.playing = true;
     this.calls.push('play');
   }
   pause() {
+    this.playing = false;
     this.calls.push('pause');
   }
   seekTo(ms: number) {
@@ -31,7 +34,7 @@ class FakeAudioPort implements AudioPort {
   durationMs() {
     return this.duration;
   }
-  onTick(fn: (p: number, f: boolean) => void) {
+  onTick(fn: (p: number, f: boolean, playing: boolean) => void) {
     this.listener = fn;
     return () => {
       this.listener = null;
@@ -40,9 +43,10 @@ class FakeAudioPort implements AudioPort {
   release() {
     this.calls.push('release');
   }
-  tick(ms: number, finished = false) {
+  /** A native status update; `playing` defaults to what the app last asked for. */
+  tick(ms: number, finished = false, playing = this.playing && !finished) {
     this.position = ms;
-    this.listener?.(ms, finished);
+    this.listener?.(ms, finished, playing);
   }
 }
 
@@ -218,5 +222,60 @@ describe('audiobook player', () => {
     player.play();
     expect(seen).toContain('paused');
     expect(seen).not.toContain('playing');
+  });
+
+  it('follows play and pause from the lock screen or headphones', async () => {
+    const { player, port, listening, advance } = setup();
+    await player.load('a', { resume: false });
+    player.play();
+    advance(2000);
+    port.tick(10_000, false, false);
+    expect(player.snapshot().status).toBe('paused');
+    expect(listening.positions.get('a')).toBe(10_000);
+    advance(2000);
+    port.tick(12_000, false, true);
+    expect(player.snapshot().status).toBe('playing');
+  });
+
+  it('ignores a stale status right after the app asks to play', async () => {
+    const { player, port } = setup();
+    await player.load('a', { resume: false });
+    player.play();
+    port.tick(0, false, false);
+    expect(player.snapshot().status).toBe('playing');
+  });
+
+  it('saves the position when seeking back, so a restart resumes there', async () => {
+    const { player, port, listening, advance } = setup();
+    await player.load('a', { resume: false });
+    player.play();
+    advance(2000);
+    port.tick(30_000);
+    player.seekBy(-15_000);
+    await flush();
+    expect(listening.positions.get('a')).toBe(15_000);
+  });
+
+  it('clears a sleep timer that expired while paused when playing again', async () => {
+    const { player, port, advance } = setup();
+    await player.load('a', { resume: false });
+    player.setSleepTimer(15);
+    advance(20 * 60_000);
+    player.play();
+    expect(player.snapshot().sleepEndsAt).toBeNull();
+    advance(2000);
+    port.tick(1000);
+    expect(player.snapshot().status).toBe('playing');
+  });
+
+  it('keeps the chosen sleep minutes in the snapshot until the timer fires', async () => {
+    const { player, port, advance } = setup();
+    await player.load('a', { resume: false });
+    player.play();
+    player.setSleepTimer(30);
+    expect(player.snapshot().sleepMinutes).toBe(30);
+    advance(31 * 60_000);
+    port.tick(5000);
+    expect(player.snapshot()).toMatchObject({ sleepMinutes: null, sleepEndsAt: null, status: 'paused' });
   });
 });

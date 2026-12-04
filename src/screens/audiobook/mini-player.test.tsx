@@ -29,6 +29,7 @@ function fakePlayer(initial: Partial<PlayerSnapshot>) {
     paragraphIndex: 0,
     rate: 1,
     sleepEndsAt: null,
+    sleepMinutes: null,
     ...initial,
   };
   const listeners = new Set<(s: PlayerSnapshot) => void>();

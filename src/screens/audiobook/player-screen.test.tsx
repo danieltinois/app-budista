@@ -30,6 +30,7 @@ function fakePlayer() {
     paragraphIndex: 0,
     rate: 1,
     sleepEndsAt: null,
+    sleepMinutes: null,
   };
   const listeners = new Set<(s: PlayerSnapshot) => void>();
   const set = (change: Partial<PlayerSnapshot>) => {
@@ -43,7 +44,7 @@ function fakePlayer() {
     seekBy: jest.fn(),
     seekToParagraph: jest.fn(),
     setRate: jest.fn((r: Rate) => set({ rate: r })),
-    setSleepTimer: jest.fn((m: 15 | 30 | null) => set({ sleepEndsAt: m === null ? null : 1 })),
+    setSleepTimer: jest.fn((m: 15 | 30 | null) => set({ sleepEndsAt: m === null ? null : 1, sleepMinutes: m })),
     close: jest.fn(async () => undefined),
     onAppBackground: jest.fn(async () => undefined),
     snapshot: () => snap,
@@ -124,6 +125,14 @@ describe('chapter player', () => {
     await renderPlayer();
     for (let i = 0; i < 3; i++) await fireEvent.press(screen.getByTestId('player-sleep'));
     expect(fake.player.setSleepTimer.mock.calls.map(([m]) => m)).toEqual([15, 30, null]);
+  });
+
+  it('shows a timer armed before the player was reopened, and moves on from it', async () => {
+    await renderPlayer();
+    await act(async () => fake.set({ sleepEndsAt: 1, sleepMinutes: 15 }));
+    expect(screen.getByText('☾ 15 min')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('player-sleep'));
+    expect(fake.player.setSleepTimer).toHaveBeenLastCalledWith(30);
   });
 
   it('shows the AI notice and the sources', async () => {

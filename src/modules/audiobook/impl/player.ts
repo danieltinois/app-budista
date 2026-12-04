@@ -12,6 +12,8 @@ import type { ContentService, HistoryChapter } from '@/modules/content/api';
 import { clampPosition, isHeard, paragraphAt, sleepDeadline } from './timing';
 
 const SAVE_EVERY_MS = 5000;
+/** Status updates this soon after the app's own play/pause may predate it. */
+const SETTLE_MS = 1000;
 const ARTIST = 'A história do budismo';
 
 type Deps = {
@@ -30,6 +32,8 @@ export function createAudiobookPlayer({ content, listening, port, audioSource, c
   let durationMs = 0;
   let rate: Rate = 1;
   let sleepEndsAt: number | null = null;
+  let sleepMinutes: 15 | 30 | null = null;
+  let commandAt = 0;
   let lastSavedMs = 0;
   let heardReported = false;
   let offTick: (() => void) | null = null;
@@ -46,6 +50,7 @@ export function createAudiobookPlayer({ content, listening, port, audioSource, c
       paragraphIndex: paragraphAt(starts(), positionMs),
       rate,
       sleepEndsAt,
+      sleepMinutes,
     };
   }
 
@@ -66,9 +71,14 @@ export function createAudiobookPlayer({ content, listening, port, audioSource, c
     void listening.markHeard(chapter.id, Math.round(durationMs / 1000));
   }
 
+  function clearSleep() {
+    sleepEndsAt = null;
+    sleepMinutes = null;
+  }
+
   function checkSleep() {
     if (sleepEndsAt === null || clock.now().getTime() < sleepEndsAt) return;
-    sleepEndsAt = null;
+    clearSleep();
     if (status === 'playing') {
       port.pause();
       status = 'paused';
@@ -76,9 +86,20 @@ export function createAudiobookPlayer({ content, listening, port, audioSource, c
     }
   }
 
-  function onTick(ms: number, finished: boolean) {
+  /** Play/pause can also come from the lock screen, headphones or a call. */
+  function followNative(playing: boolean) {
+    if (clock.now().getTime() - commandAt < SETTLE_MS) return;
+    if (playing && status === 'paused') status = 'playing';
+    else if (!playing && status === 'playing') {
+      status = 'paused';
+      void save();
+    }
+  }
+
+  function onTick(ms: number, finished: boolean, playing: boolean) {
     positionMs = clampPosition(ms, durationMs);
-    if (status === 'playing' && positionMs - lastSavedMs >= SAVE_EVERY_MS) void save();
+    if (!finished) followNative(playing);
+    if (status === 'playing' && Math.abs(positionMs - lastSavedMs) >= SAVE_EVERY_MS) void save();
     reportHeardIfNeeded();
     if (finished && status === 'playing') {
       status = 'ended';
@@ -94,6 +115,8 @@ export function createAudiobookPlayer({ content, listening, port, audioSource, c
     positionMs = clampPosition(ms, durationMs);
     port.seekTo(positionMs);
     reportHeardIfNeeded();
+    // A restart resumes where the listener jumped to, even backwards.
+    if (status !== 'ended') void save();
     emit();
   }
 
@@ -146,6 +169,9 @@ export function createAudiobookPlayer({ content, listening, port, audioSource, c
         positionMs = 0;
         port.seekTo(0);
       }
+      // A timer that ran out while paused must not stop this new listening.
+      if (sleepEndsAt !== null && clock.now().getTime() >= sleepEndsAt) clearSleep();
+      commandAt = clock.now().getTime();
       port.play();
       status = 'playing';
       emit();
@@ -153,6 +179,7 @@ export function createAudiobookPlayer({ content, listening, port, audioSource, c
 
     pause() {
       if (status !== 'playing') return;
+      commandAt = clock.now().getTime();
       port.pause();
       status = 'paused';
       void save();
@@ -178,6 +205,7 @@ export function createAudiobookPlayer({ content, listening, port, audioSource, c
 
     setSleepTimer(minutes) {
       sleepEndsAt = sleepDeadline(clock.now().getTime(), minutes);
+      sleepMinutes = minutes;
       emit();
     },
 
@@ -186,7 +214,7 @@ export function createAudiobookPlayer({ content, listening, port, audioSource, c
       status = 'idle';
       positionMs = 0;
       durationMs = 0;
-      sleepEndsAt = null;
+      clearSleep();
       emit();
     },
 

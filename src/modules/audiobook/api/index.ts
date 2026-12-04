@@ -35,6 +35,8 @@ export type PlayerSnapshot = {
   rate: Rate;
   /** When the sleep timer pauses playback (epoch ms), or null. */
   sleepEndsAt: number | null;
+  /** The sleep timer the listener chose, while it is armed. */
+  sleepMinutes: 15 | 30 | null;
 };
 
 /** Plays one chapter at a time, keeps its position and counts it as heard at 95%. */
@@ -63,7 +65,7 @@ export interface AudioPort {
   setRate(rate: Rate): void;
   positionMs(): number;
   durationMs(): number;
-  /** Called on every status update while a sound is open. */
-  onTick(listener: (positionMs: number, finished: boolean) => void): () => void;
+  /** Called on every status update while a sound is open; `playing` is the native state. */
+  onTick(listener: (positionMs: number, finished: boolean, playing: boolean) => void): () => void;
   release(): void;
 }
