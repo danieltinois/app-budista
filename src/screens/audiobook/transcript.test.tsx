@@ -127,4 +127,15 @@ describe('transcript follow', () => {
     await rerenderAt(r, 2);
     expect(scrollTo).toHaveBeenCalledWith({ y: 376, animated: true });
   });
+
+  it('ignores the end of its own scroll when the paragraph changed meanwhile', async () => {
+    const r = await show(3);
+    await layOut();
+    await rerenderAt(r, 0);
+    // The earlier animated scroll (to paragraph 3) ends after reading moved to paragraph 0.
+    await fireEvent(screen.getByTestId('transcript'), 'momentumScrollEnd', { nativeEvent: { contentOffset: { x: 0, y: 576 } } });
+    scrollTo.mockClear();
+    await rerenderAt(r, 1);
+    expect(scrollTo).toHaveBeenCalledWith({ y: 176, animated: true });
+  });
 });

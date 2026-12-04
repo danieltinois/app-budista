@@ -5,7 +5,8 @@ import type { HistoryChapter } from '@/modules/content/api';
 import { fonts, Txt, useTheme } from '@/modules/ui/api';
 import { QuoteCard } from '@/screens/lesson/parts';
 
-type Follow = { following: boolean; dragging: boolean };
+/** `flicked`: the listener's drag ended with momentum, so its momentum end is theirs too. */
+type Follow = { following: boolean; dragging: boolean; flicked: boolean };
 
 /** The chapter script; follows the narration and seeks when a paragraph is tapped. */
 export function Transcript({
@@ -24,7 +25,7 @@ export function Transcript({
   const heights = useRef<Record<number, number>>({});
   // Once the listener scrolls away to read, the script stops following the
   // narration until they tap a paragraph or scroll back to the one being read.
-  const follow = useRef<Follow>({ following: true, dragging: false });
+  const follow = useRef<Follow>({ following: true, dragging: false, flicked: false });
 
   useEffect(() => {
     const y = tops[current];
@@ -51,13 +52,19 @@ export function Transcript({
         viewport.current = e.nativeEvent.layout.height;
       }}
       onScrollBeginDrag={() => {
-        follow.current = { following: false, dragging: true };
+        follow.current = { following: false, dragging: true, flicked: false };
       }}
       onScrollEndDrag={(e) => {
         follow.current.dragging = false;
+        follow.current.flicked = Math.abs(e.nativeEvent.velocity?.y ?? 0) > 0;
         settled(e);
       }}
-      onMomentumScrollEnd={settled}
+      // iOS also reports the end of the app's own animated scroll here: only a flick counts.
+      onMomentumScrollEnd={(e) => {
+        if (!follow.current.flicked) return;
+        follow.current.flicked = false;
+        settled(e);
+      }}
       contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 16, paddingBottom: 40, gap: 12 }}>
       {chapter.paragraphs.map((p, i) => {
         const on = i === current;
@@ -74,7 +81,7 @@ export function Transcript({
               accessibilityState={{ selected: on }}
               onPress={() => {
                 // Tapping a paragraph means "read from here": follow again.
-                follow.current = { following: true, dragging: false };
+                follow.current = { following: true, dragging: false, flicked: false };
                 onSeek(i);
               }}
               style={{ borderRadius: 16, padding: on ? 14 : 0, backgroundColor: on ? colors.honeyTint : 'transparent', gap: 12 }}
