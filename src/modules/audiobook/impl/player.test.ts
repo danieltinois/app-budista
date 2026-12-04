@@ -292,4 +292,16 @@ describe('audiobook player', () => {
     port.tick(81_000);
     expect(player.snapshot().positionMs).toBe(81_000);
   });
+
+  it('never shows the previous position of a chapter while it loads again', async () => {
+    const { player, port, advance } = setup();
+    await player.load('a', { resume: false });
+    player.play();
+    advance(2000);
+    port.tick(100_000, true);
+    const seen: number[] = [];
+    player.subscribe((s) => seen.push(s.positionMs));
+    await player.load('a', { resume: true });
+    expect(seen.every((p) => p === 0)).toBe(true);
+  });
 });

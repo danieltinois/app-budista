@@ -157,6 +157,7 @@ export function createAudiobookPlayer({ content, listening, port, audioSource, c
       await unload();
       chapter = next;
       status = 'loading';
+      positionMs = 0;
       emit();
       port.open(source, { title: next.title, artist: ARTIST });
       port.setRate(rate);
